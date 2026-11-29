@@ -25,6 +25,10 @@ import type * as OnContract from './lib/online';
 import type * as OnNative from './lib/online.native';
 import type * as OnWeb from './lib/online.web';
 
+import type * as WmContract from './lib/wikimedia';
+import type * as WmNative from './lib/wikimedia.native';
+import type * as WmWeb from './lib/wikimedia.web';
+
 type Conforms<Impl extends Contract, Contract> = Impl;
 
 export type _AiWeb = Conforms<typeof AiWeb, typeof AiContract>;
@@ -39,3 +43,5 @@ export type _ExpWeb = Conforms<typeof ExpWeb, typeof ExpContract>;
 export type _ExpNative = Conforms<typeof ExpNative, typeof ExpContract>;
 export type _OnWeb = Conforms<typeof OnWeb, typeof OnContract>;
 export type _OnNative = Conforms<typeof OnNative, typeof OnContract>;
+export type _WmWeb = Conforms<typeof WmWeb, typeof WmContract>;
+export type _WmNative = Conforms<typeof WmNative, typeof WmContract>;

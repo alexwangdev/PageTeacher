@@ -6,6 +6,7 @@ import { Image, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'r
 
 import type { Slide } from '../ai/prompts';
 import { RATES, type Narration } from '../features/voice/useNarration';
+import { wikimediaImageSource } from '../lib/wikimedia';
 import { Button, colors } from './ui';
 
 const C = {
@@ -73,7 +74,7 @@ export function SlideStage({ title, slides, slide, line }: { title: string; slid
         {s.image && (
           <View style={{ gap: 4 }}>
             <Image
-              source={{ uri: s.image.url }}
+              source={wikimediaImageSource(s.image.url)}
               accessibilityLabel={s.imageQuery || s.title}
               resizeMode="contain"
               style={{ width: '100%', maxHeight: 260, aspectRatio: s.image.width / Math.max(1, s.image.height), borderRadius: 8, backgroundColor: '#0A1020' }}

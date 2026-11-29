@@ -88,12 +88,12 @@ hybrid) and [`src/ai/router.native.ts`](src/ai/router.native.ts) (`@react-native
 
 | | Web (Chrome) | Android |
 |---|---|---|
-| Capture → cloud vision → key points, quiz, ask (Cloud badge) | Verified | Not yet run on a device |
+| Sample page → key points, quiz, ask (Cloud badge) | Verified | Verified on emulator (Android 16), badge "Cloud" |
 | Real "On device" badge (Gemini Nano) | **Not yet verified** | P1, not built |
-| Private question without on-device → clear error, no request | Verified | Not yet run on a device |
+| Private question without on-device → clear error, no request | Verified | Verified on emulator |
 | Private path (ML Kit OCR) | Not supported on Web (UI says so) | Built, not yet compiled |
-| Narrated slide lecture, highlight sync, single-slide re-teach | Verified | Not yet run on a device |
-| Typed topic → Wikipedia → narrated slides with Commons pictures (en, zh) | Verified | Not yet run on a device |
+| Narrated slide lecture, highlight sync, single-slide re-teach | Verified | Lecture + system voice verified on emulator; re-teach not yet |
+| Typed topic → Wikipedia → narrated slides with Commons pictures (en, zh) | Verified | English verified on emulator |
 | AI activity log, language-aware routing (zh → cloud with reason), offline banner | Verified | Not yet run on a device |
 | Teacher: 3 pages → plan + script, edit, rehearse, export | Verified | Not yet run on a device |
 | Offline bookshelf | Built, offline not yet tested | Not yet run on a device |
@@ -155,6 +155,18 @@ The app uses native modules (React Native Firebase, ML Kit OCR), so it needs a d
    ```
 
 3. Start the dev server: `npm start`.
+
+Notes from building on Windows:
+
+- Use JDK 17 (React Native 0.88 does not build with older JDKs).
+- `plugins/withFirebaseBom.js` pins the Firebase Android BoM to 34.19.0: the BoM bundled with
+  React Native Firebase 27 ships firebase-auth compiled with Kotlin 2.4, which the Kotlin 2.2 toolchain
+  of Expo SDK 58 cannot read.
+- React Native Gesture Handler generates object-file paths longer than 260 characters. Enable Windows
+  long paths and use a ninja ≥ 1.12 (the one in the SDK's CMake 4.x package) in place of the ninja
+  bundled with CMake 3.22.1, or build in the cloud with EAS.
+- App Check: register the development debug token for the **Android app** too
+  (Firebase console → App Check → Apps → the Android app → Manage debug tokens).
 
 `npx eas-cli@latest build --profile preview -p android` produces an installable preview APK.
 

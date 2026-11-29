@@ -5,8 +5,8 @@
 // Both APIs allow anonymous cross-origin requests (`origin=*`).
 import type { Slide, SlideImage } from '../ai/prompts';
 import type { Lang } from '../lib/lang';
+import { WIKIMEDIA_HEADERS } from '../lib/wikimedia';
 
-const HEADERS = { 'Api-User-Agent': 'PageTeacher/1.0 (educational app)' };
 const ARTICLE_CHARS = 6000;
 
 export type { SlideImage };
@@ -19,7 +19,7 @@ export interface WikiArticle {
 
 
 async function getJson(url: string): Promise<Record<string, unknown>> {
-  const res = await fetch(url, { headers: HEADERS });
+  const res = await fetch(url, { headers: WIKIMEDIA_HEADERS });
   if (!res.ok) throw new Error(`Wikimedia request failed (${res.status}).`);
   return (await res.json()) as Record<string, unknown>;
 }

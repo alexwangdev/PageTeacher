@@ -42,6 +42,7 @@ const buildConfig = (config: ConfigContext['config']): ExpoConfig => ({
     '@react-native-firebase/app',
     '@react-native-firebase/auth',
     '@react-native-firebase/app-check',
+    ['./plugins/withFirebaseBom', { bom: '34.19.0' }],
     [
       'expo-image-picker',
       {
