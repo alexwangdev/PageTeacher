@@ -1,0 +1,14 @@
+{
+  "01_hook": "Students learn from printed textbooks, often offline, on shared devices. PageTeacher turns any page, or any topic, into a narrated lesson, and every AI result shows where it ran.",
+  "02_sample": "No book handy? Try the sample page. Key points and a three-question quiz come from Gemini through Firebase AI Logic. In Chrome with Gemini Nano they run on device. This recording machine has no local model, so they fall back to the cloud, and the badge says Cloud.",
+  "03_lesson": "Teach me turns the page into narrated slides. The device's own voice reads them, the bullet being explained lights up, and the matching sentence is highlighted in the page.",
+  "04_versions": "One tap rewrites the lesson: simpler, for exam review, or bilingual, read line by line in English and Chinese.",
+  "05_reteach": "Get a quiz question wrong, and only the slide that taught it replays. The question also goes into the mistake book.",
+  "06_private": "Tick Private, and the question must stay on this device. Without a local model, PageTeacher says so, and sends nothing to the cloud.",
+  "07_review": "Review retests only your mistakes, and key points become flashcards, with no extra AI calls.",
+  "08_topic": "Or type any topic. A short search plan picks Wikipedia articles, the cloud model writes an illustrated talk from them, and every picture and source is credited.",
+  "09_routing": "Gemini Nano doesn't support Chinese yet, so Chinese work is routed to the cloud, and the AI activity screen shows why. For every request: what we asked for, where it ran, and how long it took.",
+  "10_teacher": "Teachers photograph a chapter and get a lesson plan, board notes, homework and a full script. They edit it as plain text, rehearse exactly the edited version, and export it as Markdown.",
+  "11_android": "The same Expo codebase runs on Android. There, Firebase AI Logic is cloud only, so every result is honestly badged Cloud, and private questions are refused.",
+  "12_close": "PageTeacher. One Firebase AI Logic SDK: on device when it can, cloud when it must."
+}

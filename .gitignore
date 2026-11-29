@@ -55,3 +55,7 @@ GoogleService-Info.plist
 
 # Native build output of local Expo modules
 modules/*/android/build/
+
+# Demo video working files (large media)
+demo-video/out/
+demo-video/raw/
