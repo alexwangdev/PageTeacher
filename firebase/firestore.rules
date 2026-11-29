@@ -13,12 +13,12 @@ service cloud.firestore {
 
     // Generic owner-only collection: create as yourself, never hand a document to someone else.
     match /{coll}/{id} {
-      allow get: if coll in ['pages', 'books', 'lessons', 'attempts'] && ownsOrMissing();
+      allow get: if coll in ['pages', 'books', 'lessons', 'attempts', 'mistakes'] && ownsOrMissing();
       // Queries must filter on owner == your uid (the app's shelf and chapter lists do).
-      allow list: if coll in ['pages', 'books', 'lessons', 'attempts'] && ownsExisting();
-      allow create: if coll in ['pages', 'books', 'lessons', 'attempts'] && ownsIncoming();
-      allow update: if coll in ['pages', 'books', 'lessons'] && ownsExisting() && ownsIncoming();
-      allow delete: if coll in ['pages', 'books', 'lessons'] && ownsExisting();
+      allow list: if coll in ['pages', 'books', 'lessons', 'attempts', 'mistakes'] && ownsExisting();
+      allow create: if coll in ['pages', 'books', 'lessons', 'attempts', 'mistakes'] && ownsIncoming();
+      allow update: if coll in ['pages', 'books', 'lessons', 'mistakes'] && ownsExisting() && ownsIncoming();
+      allow delete: if coll in ['pages', 'books', 'lessons', 'mistakes'] && ownsExisting();
       // attempts are an append-only log: no update or delete.
     }
 

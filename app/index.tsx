@@ -9,6 +9,8 @@ import { SourceBadge } from '../src/components/SourceBadge';
 import { Button, Card, colors, styles as ui } from '../src/components/ui';
 import { watchChapters, type ChapterRecord } from '../src/data';
 import { useFirebase } from '../src/firebase/FirebaseProvider';
+import { createSamplePage, SAMPLE_TOPIC } from '../src/features/samples';
+import { userMessage } from '../src/lib/errors';
 
 type Role = 'student' | 'teacher';
 // Remembered for this app session, so returning to Home keeps the chosen mode.
@@ -25,6 +27,21 @@ export default function Home() {
     setRoleState(r);
   };
   const activity = useAiActivity();
+  const [sampleBusy, setSampleBusy] = useState(false);
+  const [sampleError, setSampleError] = useState<string | null>(null);
+
+  async function trySamplePage() {
+    setSampleBusy(true);
+    setSampleError(null);
+    try {
+      const p = await createSamplePage();
+      router.push(`/page/${p.id}`);
+    } catch (e) {
+      setSampleError(userMessage(e));
+    } finally {
+      setSampleBusy(false);
+    }
+  }
   const [model, setModel] = useState<OnDeviceCheck | null>(null);
   useEffect(() => {
     if (fb.status !== 'ready') return;
@@ -42,6 +59,20 @@ export default function Home() {
           Short, private work runs on your device with Gemini Nano; long, multi-page work runs in the cloud. Every result shows where it ran.
         </Text>
       </View>
+
+      <Card title="Try it in 30 seconds">
+        <Text style={ui.body}>No book or camera needed: open a built-in textbook page, or watch a topic turn into narrated slides.</Text>
+        <View style={ui.row}>
+          <Button label="Try a sample page" onPress={trySamplePage} disabled={fb.status !== 'ready' || sampleBusy} />
+          <Button
+            label="Try a sample topic"
+            variant="secondary"
+            onPress={() => router.push({ pathname: '/explain', params: { topic: SAMPLE_TOPIC, auto: '1' } })}
+            disabled={fb.status !== 'ready'}
+          />
+        </View>
+        {sampleError && <Text style={ui.error}>{sampleError}</Text>}
+      </Card>
 
       <Card title="Hybrid AI on this device" right={model && <Text style={{ color: model.status === 'ok' ? colors.ok : colors.warn, fontWeight: '600', fontSize: 12 }}>{model.status === 'ok' ? 'On-device ready' : 'Cloud fallback'}</Text>}>
         {model && <Text style={ui.muted}>{model.detail}</Text>}
@@ -77,6 +108,7 @@ export default function Home() {
           <View style={ui.row}>
             <Button label="Capture a page" onPress={() => router.push('/capture')} disabled={fb.status !== 'ready'} />
             <Button label="Bookshelf" variant="secondary" onPress={() => router.push('/shelf')} disabled={fb.status !== 'ready'} />
+            <Button label="Review: mistakes & flashcards" variant="secondary" onPress={() => router.push('/review')} disabled={fb.status !== 'ready'} />
           </View>
         </Card>
       ) : (

@@ -1,8 +1,8 @@
 // Data contract. Implementations: index.web.ts (Firebase Web SDK) and index.native.ts
 // (React Native Firebase). Firestore's local cache provides the offline bookshelf (§6).
-import type { AttemptInput, ChapterPatch, ChapterRecord, LessonRecord, PagePatch, PageRecord, TopicPatch, TopicRecord, Unsubscribe } from './types';
+import type { AttemptInput, ChapterPatch, ChapterRecord, LessonRecord, PagePatch, PageRecord, MistakeInput, MistakeRecord, TopicPatch, TopicRecord, Unsubscribe } from './types';
 
-export type { AttemptInput, ChapterPatch, ChapterRecord, LessonRecord, TopicPatch, TopicRecord, PagePatch, PageRecord, TextPath, Unsubscribe } from './types';
+export type { AttemptInput, ChapterPatch, ChapterRecord, LessonRecord, MistakeInput, MistakeRecord, TopicPatch, TopicRecord, PagePatch, PageRecord, TextPath, Unsubscribe } from './types';
 
 export declare function newPageId(): string;
 /** Writes locally at once (queued offline); never blocks on the network. Also files it on the user's default book. */
@@ -30,3 +30,8 @@ export declare function updateTopic(id: string, patch: TopicPatch): void;
 export declare function deleteTopic(id: string): void;
 export declare function watchTopic(id: string, cb: (t: TopicRecord | null) => void): Unsubscribe;
 export declare function watchTopics(cb: (ts: TopicRecord[]) => void): Unsubscribe;
+/** Wrong quiz answer -> mistake book. Same question again only bumps wrongCount. */
+export declare function addMistake(m: MistakeInput): void;
+/** Answered correctly in review: leaves the mistake book. */
+export declare function removeMistake(id: string): void;
+export declare function watchMistakes(cb: (ms: MistakeRecord[]) => void): Unsubscribe;

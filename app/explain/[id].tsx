@@ -7,11 +7,14 @@ import { slideToText } from '../../src/ai/prompts';
 import { AskBox } from '../../src/components/AskBox';
 import { Quiz } from '../../src/components/Quiz';
 import { NarrationControls, SlideOutline, SlideStage } from '../../src/components/SlidePlayer';
+import { VersionBar } from '../../src/components/VersionBar';
+import type { SlideVersionResult } from '../../src/features/versions';
 import { SourceBadge } from '../../src/components/SourceBadge';
 import { Button, Busy, Card, ErrorText, Notice, styles } from '../../src/components/ui';
 import { updateTopic, watchTopic, type TopicRecord } from '../../src/data';
 import { mapQuizToSlides } from '../../src/features/lecture';
 import { generateQuiz } from '../../src/features/pageAi';
+import { noteAnswer } from '../../src/features/review';
 import { DEFAULT_VOICE_LABEL } from '../../src/features/voice/speech';
 import { useNarration } from '../../src/features/voice/useNarration';
 import { userMessage } from '../../src/lib/errors';
@@ -20,7 +23,9 @@ export default function ExplainerScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [ex, setEx] = useState<TopicRecord | null | undefined>(undefined);
   useEffect(() => watchTopic(id, setEx), [id]);
-  const narration = useNarration(ex?.slides ?? [], ex?.lang ?? 'en-US');
+  const [version, setVersion] = useState<SlideVersionResult | null>(null);
+  const slides = useMemo(() => version?.slides ?? ex?.slides ?? [], [ex, version]);
+  const narration = useNarration(slides, ex?.lang ?? 'en-US');
   const [quizBusy, setQuizBusy] = useState(false);
   const [quizError, setQuizError] = useState<string | null>(null);
   const [reteach, setReteach] = useState<number | null>(null);
@@ -49,13 +54,23 @@ export default function ExplainerScreen() {
   return (
     <ScrollView contentContainerStyle={styles.screen}>
       <Stack.Screen options={{ title: ex.title }} />
-      <SlideStage title={ex.title} slides={ex.slides} slide={pos.slide} line={pos.line} />
+      <SlideStage title={ex.title} slides={slides} slide={pos.slide} line={pos.line} />
       <Card title={ex.title} right={<SourceBadge source={ex.source} />}>
-        <NarrationControls narration={narration} slides={ex.slides} />
+        <VersionBar
+          cacheKey={ex.id}
+          slides={ex.slides}
+          lang={ex.lang}
+          current={version}
+          onChange={(v) => {
+            narration.stop();
+            setVersion(v);
+          }}
+        />
+        <NarrationControls narration={narration} slides={slides} />
         <Text style={styles.muted}>
           {DEFAULT_VOICE_LABEL} · {ex.lang === 'zh-CN' ? 'Chinese' : 'English'}
         </Text>
-        <SlideOutline slides={ex.slides} current={pos.slide} playing={status === 'playing'} onPick={(i) => play(i)} />
+        <SlideOutline slides={slides} current={pos.slide} playing={status === 'playing'} onPick={(i) => play(i)} />
       </Card>
 
       <AskBox context={slideToText(ex.slides[pos.slide] ?? ex.slides[0])} title="Ask about this slide" placeholder="What didn't make sense?" />
@@ -66,6 +81,7 @@ export default function ExplainerScreen() {
           <Quiz
             questions={ex.quiz}
             onAnswer={(qi, _chosen, correct) => {
+              noteAnswer({ kind: 'topic', id: ex.id, title: ex.title }, ex.quiz?.[qi], correct);
               if (correct) return;
               const s = Math.min(quizMap[qi] ?? 0, ex.slides.length - 1);
               setReteach(s);

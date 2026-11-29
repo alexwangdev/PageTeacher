@@ -14,8 +14,8 @@ import {
 import { getStorage, ref, uploadString } from '@react-native-firebase/storage';
 
 import { initFirebase } from '../firebase/index.native';
-import { attemptDoc, chapterOrder, normalizeChapter, normalizeLesson, normalizeTopic, normalizePage, pagePatchToUpdate, shelfOrder, stripUndefined } from './shared';
-import type { AttemptInput, ChapterPatch, ChapterRecord, LessonRecord, PagePatch, PageRecord, TopicPatch, TopicRecord, Unsubscribe } from './types';
+import { attemptDoc, chapterOrder, mistakeId, normalizeChapter, normalizeLesson, normalizeMistake, normalizeTopic, normalizePage, pagePatchToUpdate, shelfOrder, stripUndefined } from './shared';
+import type { AttemptInput, ChapterPatch, ChapterRecord, LessonRecord, MistakeInput, MistakeRecord, PagePatch, PageRecord, TopicPatch, TopicRecord, Unsubscribe } from './types';
 
 const db = () => getFirestore();
 
@@ -218,6 +218,39 @@ export function watchTopics(cb: (ts: TopicRecord[]) => void): Unsubscribe {
             .sort((a, b) => b.createdAt - a.createdAt),
         ),
       (e) => console.warn('[data] watch topics', e),
+    ),
+  );
+}
+
+export function addMistake(m: MistakeInput): void {
+  const owner = uid();
+  setDoc(
+    doc(db(), 'mistakes', mistakeId(owner, m)),
+    stripUndefined({ ...m, owner, wrongCount: increment(1), lastWrongAt: Date.now() }),
+    { merge: true },
+  ).catch(logWriteError('add mistake'));
+}
+
+export function removeMistake(id: string): void {
+  deleteDoc(doc(db(), 'mistakes', id)).catch(logWriteError('remove mistake'));
+}
+
+export function watchMistakes(cb: (ms: MistakeRecord[]) => void): Unsubscribe {
+  return afterInit(() =>
+    onSnapshot(
+      query(collection(db(), 'mistakes'), where('owner', '==', uid())),
+      (s) =>
+        cb(
+          s.docs
+            .map((d) => normalizeMistake(d.id, d.data()))
+            .filter((m): m is MistakeRecord => m !== null)
+            .sort((a, b) => b.lastWrongAt - a.lastWrongAt),
+        ),
+      (e) => {
+        // e.g. rules not deployed yet: show an empty book instead of loading forever.
+        console.warn('[data] watch mistakes', e);
+        cb([]);
+      },
     ),
   );
 }

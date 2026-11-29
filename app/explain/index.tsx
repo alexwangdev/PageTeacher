@@ -1,6 +1,6 @@
 // Type a topic or question -> Wikipedia-backed narrated slides with Wikimedia Commons pictures.
-import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 
 import { SourceBadge } from '../../src/components/SourceBadge';
@@ -16,7 +16,10 @@ const EXAMPLES = [
 ];
 
 export default function ExplainScreen() {
-  const [topic, setTopic] = useState('');
+  // ?topic=...&auto=1 (the Home "Try a topic" button) fills the box and starts at once.
+  const params = useLocalSearchParams<{ topic?: string; auto?: string }>();
+  const [topic, setTopic] = useState(params.topic ?? '');
+  const autoStarted = useRef(false);
   const [step, setStep] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState<TopicRecord[] | null>(null);
@@ -24,13 +27,23 @@ export default function ExplainScreen() {
 
   useEffect(() => watchTopics(setSaved), []);
 
-  async function go() {
+  useEffect(() => {
+    if (params.auto === '1' && params.topic && !autoStarted.current) {
+      autoStarted.current = true;
+      go(params.topic);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once for the deep link
+  }, []);
+
+  async function go(text = topic) {
     setError(null);
     setStep('Starting…');
     try {
-      const ex = await explainTopic(topic, setStep);
+      const ex = await explainTopic(text, setStep);
       setTopic('');
-      router.push(`/explain/${ex.id}`);
+      // The sample deep link replaces itself so Back returns Home; a typed topic keeps this screen.
+      if (params.auto === '1') router.replace(`/explain/${ex.id}`);
+      else router.push(`/explain/${ex.id}`);
     } catch (e) {
       setError(userMessage(e));
     } finally {
@@ -59,7 +72,7 @@ export default function ExplainScreen() {
             </Pressable>
           ))}
         </View>
-        <Button label="Search and explain" onPress={go} disabled={busy || !topic.trim()} />
+        <Button label="Search and explain" onPress={() => go()} disabled={busy || !topic.trim()} />
         {step && <Busy label={step} />}
         {error && <ErrorText>{error}</ErrorText>}
         <Notice>

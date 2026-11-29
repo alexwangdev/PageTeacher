@@ -18,6 +18,7 @@ export default function RootLayout() {
         <Stack.Screen name="lesson/[id]" options={{ title: 'Lesson' }} />
         <Stack.Screen name="explain/index" options={{ title: 'Explain a topic' }} />
         <Stack.Screen name="explain/[id]" options={{ title: 'Explainer' }} />
+        <Stack.Screen name="review" options={{ title: 'Review' }} />
         <Stack.Screen name="activity" options={{ title: 'AI activity' }} />
         <Stack.Screen name="ondevice" options={{ title: 'On-device AI' }} />
         <Stack.Screen name="teacher/new" options={{ title: 'New chapter lesson' }} />

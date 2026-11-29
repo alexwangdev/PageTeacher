@@ -9,6 +9,7 @@ import { SourceBadge } from '../../src/components/SourceBadge';
 import { Button, Busy, Card, ErrorText, styles } from '../../src/components/ui';
 import { recordAttempt, updatePage, watchPage, type PageRecord } from '../../src/data';
 import { generateKeyPoints, generateQuiz } from '../../src/features/pageAi';
+import { noteAnswer } from '../../src/features/review';
 import { userMessage } from '../../src/lib/errors';
 
 type Job = { state: 'idle' } | { state: 'running' } | { state: 'error'; message: string };
@@ -89,9 +90,10 @@ export default function PageScreen() {
         {page.quiz ? (
           <Quiz
             questions={page.quiz}
-            onAnswer={(qi, chosen, correct) =>
-              recordAttempt({ pageId: page.id, questionIndex: qi, question: page.quiz![qi].question, chosenIndex: chosen, correct })
-            }
+            onAnswer={(qi, chosen, correct) => {
+              recordAttempt({ pageId: page.id, questionIndex: qi, question: page.quiz![qi].question, chosenIndex: chosen, correct });
+              noteAnswer({ kind: 'page', id: page.id, title: page.title }, page.quiz![qi], correct);
+            }}
           />
         ) : quizJob.state === 'error' ? (
           <>
@@ -110,7 +112,9 @@ export default function PageScreen() {
       <Card
         title="Page text"
         right={
-          page.extractMethod === 'mlkit_ocr' ? (
+          page.extractMethod === 'sample' ? (
+            <Text style={styles.muted}>Built-in sample page</Text>
+          ) : page.extractMethod === 'mlkit_ocr' ? (
             <Text style={styles.muted}>Read on this device · photo not uploaded</Text>
           ) : (
             page.sources.extract && <SourceBadge source={page.sources.extract} />

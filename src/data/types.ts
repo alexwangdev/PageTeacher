@@ -14,7 +14,7 @@ export interface PageRecord {
   /** Storage path of the page photo. Empty on the private path (image never uploaded). */
   imagePath: string;
   /** How text was obtained. ML Kit OCR is not an AI result, so it has no AI source badge. */
-  extractMethod: 'mlkit_ocr' | 'cloud_vision';
+  extractMethod: 'mlkit_ocr' | 'cloud_vision' | 'sample';
   text: string;
   figures: string[];
   keyPoints: KeyPoints | null;
@@ -109,5 +109,19 @@ export interface TopicRecord {
 }
 
 export type TopicPatch = Partial<Pick<TopicRecord, 'quiz' | 'quizSource'>>;
+
+// `mistakes/{id}`: a quiz question the user got wrong; removed once answered correctly in review.
+export interface MistakeRecord {
+  id: string;
+  owner: string;
+  sourceKind: 'page' | 'topic';
+  sourceId: string;
+  sourceTitle: string;
+  question: QuizQuestion;
+  wrongCount: number;
+  lastWrongAt: number;
+}
+
+export type MistakeInput = Pick<MistakeRecord, 'sourceKind' | 'sourceId' | 'sourceTitle' | 'question'>;
 
 export type Unsubscribe = () => void;

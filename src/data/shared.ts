@@ -2,7 +2,7 @@
 import type { Slide } from '../ai/prompts';
 import { asLang } from '../lib/lang';
 import { splitSentences } from '../lib/text';
-import type { AttemptInput, ChapterRecord, LessonRecord, PagePatch, PageRecord, TopicRecord } from './types';
+import type { AttemptInput, ChapterRecord, LessonRecord, MistakeInput, MistakeRecord, PagePatch, PageRecord, TopicRecord } from './types';
 
 /** Firestore rejects `undefined`; drop such keys recursively. */
 export function stripUndefined<T>(v: T): T {
@@ -32,7 +32,7 @@ export function normalizePage(id: string, d: Record<string, unknown>): PageRecor
     title: String(d.title ?? 'Untitled page'),
     textPath: d.textPath === 'private' ? 'private' : 'standard',
     imagePath: String(d.imagePath ?? ''),
-    extractMethod: d.extractMethod === 'mlkit_ocr' ? 'mlkit_ocr' : 'cloud_vision',
+    extractMethod: d.extractMethod === 'mlkit_ocr' || d.extractMethod === 'sample' ? d.extractMethod : 'cloud_vision',
     text: String(d.text ?? ''),
     figures: Array.isArray(d.figures) ? (d.figures as string[]) : [],
     keyPoints: (d.keyPoints as PageRecord['keyPoints']) ?? null,
@@ -130,3 +130,25 @@ export function normalizeTopic(id: string, d: Record<string, unknown>): TopicRec
 }
 
 const srcOrNull = (v: unknown) => (v === 'ON_DEVICE' ? 'ON_DEVICE' : v === 'IN_CLOUD' ? 'IN_CLOUD' : null);
+
+/** Stable id per (user, source, question text): a repeated mistake updates the same document. */
+export function mistakeId(owner: string, m: Pick<MistakeInput, 'sourceId' | 'question'>): string {
+  let h = 5381;
+  for (const ch of m.question.question) h = ((h * 33) ^ ch.charCodeAt(0)) >>> 0;
+  return `${owner}_${m.sourceId}_${h.toString(36)}`;
+}
+
+export function normalizeMistake(id: string, d: Record<string, unknown>): MistakeRecord | null {
+  const q = d.question as MistakeRecord['question'] | undefined;
+  if (!q || !Array.isArray(q.options)) return null;
+  return {
+    id,
+    owner: String(d.owner ?? ''),
+    sourceKind: d.sourceKind === 'topic' ? 'topic' : 'page',
+    sourceId: String(d.sourceId ?? ''),
+    sourceTitle: String(d.sourceTitle ?? ''),
+    question: q,
+    wrongCount: typeof d.wrongCount === 'number' ? d.wrongCount : 1,
+    lastWrongAt: typeof d.lastWrongAt === 'number' ? d.lastWrongAt : 0,
+  };
+}

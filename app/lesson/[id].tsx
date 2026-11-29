@@ -10,12 +10,15 @@ import { AskBox } from '../../src/components/AskBox';
 import { HighlightedText } from '../../src/components/HighlightedText';
 import { Quiz } from '../../src/components/Quiz';
 import { NarrationControls, SlideOutline, SlideStage } from '../../src/components/SlidePlayer';
+import { VersionBar } from '../../src/components/VersionBar';
+import type { SlideVersionResult } from '../../src/features/versions';
 import { SourceBadge } from '../../src/components/SourceBadge';
 import { Button, Busy, Card, ErrorText, Notice, styles } from '../../src/components/ui';
 import { recordAttempt, saveLesson, updatePage, watchLesson, watchPage, type LessonRecord, type PageRecord } from '../../src/data';
 import { getConfigValue } from '../../src/firebase';
 import { findQuote, generateLecture, mapQuizToSlides } from '../../src/features/lecture';
 import { generateQuiz } from '../../src/features/pageAi';
+import { noteAnswer } from '../../src/features/review';
 import { addSlideImages } from '../../src/features/wiki';
 import { DEFAULT_VOICE_LABEL } from '../../src/features/voice/speech';
 import { useNarration } from '../../src/features/voice/useNarration';
@@ -35,7 +38,8 @@ export default function LessonScreen() {
   const [quizKey, setQuizKey] = useState(0);
   const started = useRef(false);
 
-  const slides = useMemo(() => lesson?.slides ?? [], [lesson]);
+  const [version, setVersion] = useState<SlideVersionResult | null>(null);
+  const slides = useMemo(() => version?.slides ?? lesson?.slides ?? [], [lesson, version]);
   // Reaching the end of the lecture, or of a re-taught slide, (re)opens the quiz.
   const narration = useNarration(slides, lesson?.lang ?? 'en-US', () => setPhase('quiz'));
   const { status, pos, play } = narration;
@@ -117,6 +121,16 @@ export default function LessonScreen() {
           {phase === 'reteach' && <Notice>{"Let's go over just this part again."}</Notice>}
           <SlideStage title={page.title} slides={slides} slide={pos.slide} line={pos.line} />
           <Card right={<SourceBadge source={lesson.source} />} title={phase === 'reteach' && activeSlide ? `Re-teaching: ${activeSlide.title}` : 'Lesson'}>
+            <VersionBar
+              cacheKey={lesson.id}
+              slides={lesson.slides}
+              lang={lesson.lang}
+              current={version}
+              onChange={(v) => {
+                narration.stop();
+                setVersion(v);
+              }}
+            />
             <NarrationControls
               narration={narration}
               slides={slides}
@@ -142,6 +156,7 @@ export default function LessonScreen() {
                     correct,
                     reteachSegment: correct ? null : slideIdx,
                   });
+                  noteAnswer({ kind: 'page', id: page.id, title: page.title }, page.quiz![qi], correct);
                   if (!correct) {
                     setReteachIdx(slideIdx);
                     setPhase('reteach');
