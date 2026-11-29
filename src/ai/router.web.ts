@@ -101,6 +101,12 @@ async function run(req: AiRequest): Promise<AiResult> {
     const r = await run({ ...req, mode: 'ONLY_IN_CLOUD', lang: undefined });
     return { ...r, mode: req.mode, routeNote: `${why}; sent to the cloud` };
   }
+  // ONLY_ON_DEVICE must never reach the cloud. The SDK only creates its on-device adapter when the
+  // browser exposes the Prompt API (`LanguageModel`); without it, firebase/ai sends *every* request,
+  // ONLY_ON_DEVICE included, to the cloud. So refuse here, before any request is made.
+  if (req.mode === 'ONLY_ON_DEVICE' && !(globalThis as { LanguageModel?: unknown }).LanguageModel) {
+    throw new OnDeviceUnavailable('this browser has no on-device model (Prompt API).');
+  }
   // Cloud-only work fails fast offline instead of waiting on the network.
   if (!isOnDeviceMode(req.mode) && !isOnline()) throw new OfflineNeedsCloud();
   await initFirebase();
@@ -113,9 +119,14 @@ async function run(req: AiRequest): Promise<AiResult> {
 
   try {
     const result = await modelFor(req.mode, req.schema, !!req.googleSearch).generateContent(parts);
+    const source = mapSource(result.response.inferenceSource);
+    if (req.mode === 'ONLY_ON_DEVICE' && source !== 'ON_DEVICE') {
+      // Backstop: never show a cloud answer for a request that had to stay on the device.
+      throw new Error('An on-device-only request was answered by the cloud; the answer was discarded.');
+    }
     return {
       text: result.response.text(),
-      source: mapSource(result.response.inferenceSource),
+      source,
       mode: req.mode,
       grounding: req.googleSearch ? readGrounding(result.response.candidates?.[0]?.groundingMetadata) : undefined,
     };
