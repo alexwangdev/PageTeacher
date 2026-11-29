@@ -107,9 +107,12 @@ def web_clip(seg):
             run_k, n = k, 1
         f.write(f"file '{p}'\n")
     out = os.path.join(TMP, f"{seg}.mp4")
+    # The dev build shows Expo's tools button (a dark lightning badge) in the bottom-left corner. Cover it with
+    # real background pixels copied from just to its right, so the patch always matches the page.
+    vf = (f"scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2:color=#F6F7F9,"
+          f"split[a][b];[b]crop=74:74:80:646[p];[a][p]overlay=0:646,fps={FPS},format=yuv420p")
     run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", lst,
-         "-vf", f"scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2:color=#F6F7F9,drawbox=x=0:y=646:w=74:h=74:color=0xF6F7F9:t=fill,fps={FPS},format=yuv420p",
-         "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-t", str(want), out])
+         "-filter_complex", vf, "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-t", str(want), out])
     print(f"{seg}: kept {kept:.1f}s -> {want:.1f}s (x{speed:.2f})")
     return out
 
