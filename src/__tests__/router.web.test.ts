@@ -26,16 +26,16 @@ beforeEach(() => {
 
 describe('web router, ONLY_ON_DEVICE', () => {
   it('refuses without the Prompt API and sends nothing', async () => {
-    await expect(generate({ mode: 'ONLY_ON_DEVICE', prompt: 'p', lang: 'en-US' })).rejects.toBeInstanceOf(OnDeviceUnavailable);
+    await expect(generate({ mode: 'ONLY_ON_DEVICE', prompt: 'p' })).rejects.toBeInstanceOf(OnDeviceUnavailable);
     expect(mockGenerateContent).not.toHaveBeenCalled();
   });
 
   it('discards a cloud answer even if the SDK returns one', async () => {
     (globalThis as { LanguageModel?: unknown }).LanguageModel = {};
-    await expect(generate({ mode: 'ONLY_ON_DEVICE', prompt: 'p', lang: 'en-US' })).rejects.toThrow(/discarded/);
+    await expect(generate({ mode: 'ONLY_ON_DEVICE', prompt: 'p' })).rejects.toThrow(/discarded/);
   });
 
   it('still lets PREFER_ON_DEVICE fall back to the cloud', async () => {
-    await expect(generate({ mode: 'PREFER_ON_DEVICE', prompt: 'p', lang: 'en-US' })).resolves.toMatchObject({ source: 'IN_CLOUD' });
+    await expect(generate({ mode: 'PREFER_ON_DEVICE', prompt: 'p' })).resolves.toMatchObject({ source: 'IN_CLOUD' });
   });
 });

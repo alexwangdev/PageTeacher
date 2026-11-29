@@ -124,7 +124,6 @@ export default function LessonScreen() {
             <VersionBar
               cacheKey={lesson.id}
               slides={lesson.slides}
-              lang={lesson.lang}
               current={version}
               onChange={(v) => {
                 narration.stop();

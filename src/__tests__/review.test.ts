@@ -60,17 +60,15 @@ describe('mistake book', () => {
 describe('lesson versions', () => {
   const s: Slide = { title: 'T', bullets: ['b'], lines: [{ say: 'Hello.', focus: 0 }] };
 
-  it('accepts per-line voice languages and rejects unknown ones', () => {
-    expect(isSlide({ ...s, lines: [{ say: '你好。', focus: 0, lang: 'zh-CN' }] })).toBe(true);
-    expect(isSlide({ ...s, lines: [{ say: 'Hola.', focus: 0, lang: 'es-ES' }] })).toBe(false);
-    expect(isVersionedSlides({ slides: [{ title: 'T', bullets: ['b'], lines: [{ say: 'Hi.', focus: 0, lang: 'en-US' }] }] })).toBe(true);
+  it('validates rewritten slides', () => {
+    expect(isSlide(s)).toBe(true);
+    expect(isVersionedSlides({ slides: [{ title: 'T', bullets: ['b'], lines: [{ say: 'Hi.', focus: 0 }] }] })).toBe(true);
     expect(isVersionedSlides({ slides: [{ title: 'T', bullets: ['b'], lines: [] }] })).toBe(false);
   });
 
-  it('asks for the same slide count and the other language for bilingual', () => {
-    const p = slideVersionPrompt([s, s], 'bilingual', 'en-US');
+  it('asks for the same slide count', () => {
+    const p = slideVersionPrompt([s, s], 'exam');
     expect(p).toContain('Return exactly 2 slides');
-    expect(p).toContain('Simplified Chinese translation');
-    expect(p).toContain('"zh-CN"');
+    expect(p).toContain('exam-review');
   });
 });

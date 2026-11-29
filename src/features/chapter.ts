@@ -15,7 +15,7 @@ import {
 import { generateJson } from '../ai/structured';
 import type { ChapterRecord, PageRecord } from '../data';
 import { getConfigValue } from '../firebase';
-import { detectLang, languageName } from '../lib/lang';
+import { APP_LANGUAGE } from '../lib/lang';
 import type { Sourced } from './pageAi';
 
 export const MAX_CHAPTER_PAGES = 10;
@@ -29,7 +29,7 @@ export async function generateChapter(pages: Pick<PageRecord, 'title' | 'text'>[
   if (pages.length === 0) throw new Error('Add at least one page.');
   if (pages.length > MAX_CHAPTER_PAGES) throw new Error(`A chapter lesson can use at most ${MAX_CHAPTER_PAGES} pages.`);
   const r = await generateJson(
-    { mode: 'PREFER_IN_CLOUD', task: 'Lesson plan + script', prompt: chapterPrompt(pages, lectureStyle(), languageName(detectLang(pages.map((p) => p.text).join('\n')))), schema: chapterSchema },
+    { mode: 'PREFER_IN_CLOUD', task: 'Lesson plan + script', prompt: chapterPrompt(pages, lectureStyle(), APP_LANGUAGE), schema: chapterSchema },
     isChapterContent,
   );
   return { data: r.data, source: r.source };

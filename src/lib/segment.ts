@@ -15,7 +15,7 @@ export function splitIntoSegments(text: string, maxTokens = SEGMENT_MAX_TOKENS):
   const maxChars = maxTokens * 4;
   const units = clean
     .split(/\n\s*\n/)
-    .flatMap((p) => (p.length <= maxChars ? [p] : p.split(/(?<=[.!?。！？])\s+/)))
+    .flatMap((p) => (p.length <= maxChars ? [p] : p.split(/(?<=[.!?])\s+/)))
     .flatMap((s) => (s.length <= maxChars ? [s] : s.match(new RegExp(`[\\s\\S]{1,${maxChars}}`, 'g')) ?? []));
 
   const out: string[] = [];

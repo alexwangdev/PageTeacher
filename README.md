@@ -6,8 +6,8 @@ Anyone can type a topic or question: the app looks it up on Wikipedia, expands i
 Wikimedia Commons pictures, and reads it aloud. Teachers snap a chapter and get a lesson plan and a full
 script they can edit, rehearse as narrated slides, and export.
 
-Narration uses the device's **system voice** (Web Speech API / Android TTS), in the language of the content
-(English or Chinese). No voice model runs on a server.
+Narration uses the device's **system voice** (Web Speech API / Android TTS). PageTeacher is English-only.
+No voice model runs on a server.
 
 One Expo (React Native + TypeScript) codebase for **Web** and **Android**, built on **Firebase AI Logic**.
 
@@ -45,16 +45,17 @@ so they persist in the bookshelf.
 - **AI activity screen** ([`app/activity.tsx`](app/activity.tsx)). Every router call is logged
   ([`src/ai/activity.ts`](src/ai/activity.ts)) with the task, the mode the app asked for, where it actually ran,
   the latency, and *why* the router chose that path. Prompts and answers are not logged.
-- **Language-aware routing.** Chrome's on-device model accepts English, Japanese, Spanish, German and French.
-  Chinese content that prefers on-device is sent to the cloud with the reason logged, and a Private (on-device
-  only) request in Chinese fails clearly instead of leaking to the cloud ([`src/ai/router.web.ts`](src/ai/router.web.ts)).
+- **Private means private.** `firebase/ai` sends every request to the cloud when the browser has no Prompt API,
+  even `ONLY_ON_DEVICE`. The web router refuses `ONLY_ON_DEVICE` before any request in that case, and discards any
+  on-device-only result that did not come from the device ([`src/ai/router.web.ts`](src/ai/router.web.ts),
+  regression tests in [`src/__tests__/router.web.test.ts`](src/__tests__/router.web.test.ts)).
 - **On-device setup screen** ([`app/ondevice.tsx`](app/ondevice.tsx)). It checks Chrome version, the Prompt API and model
   availability, downloads Gemini Nano on a tap (`initializeDeviceModel`), and runs a test prompt with
   `ONLY_ON_DEVICE`.
 - **Offline.** Firestore's persistent cache keeps the bookshelf, lessons and explainers. On-device tasks
   keep working; cloud steps fail fast with a clear message instead of hanging, and a banner says so.
 
-Topic explainers search Wikipedia (en / zh) and Wikimedia Commons directly from the app; those requests are
+Topic explainers search English Wikipedia and Wikimedia Commons directly from the app; those requests are
 not AI calls and carry only the search words. Wikipedia text is CC BY-SA and every article used is linked;
 every picture shows its author and license and links to its Commons page.
 
@@ -93,8 +94,8 @@ hybrid) and [`src/ai/router.native.ts`](src/ai/router.native.ts) (`@react-native
 | Private question without on-device → clear error, no request | Verified | Verified on emulator |
 | Private path (ML Kit OCR) | Not supported on Web (UI says so) | Built, not yet compiled |
 | Narrated slide lecture, highlight sync, single-slide re-teach | Verified | Lecture + system voice verified on emulator; re-teach not yet |
-| Typed topic → Wikipedia → narrated slides with Commons pictures (en, zh) | Verified | English verified on emulator |
-| AI activity log, language-aware routing (zh → cloud with reason), offline banner | Verified | Not yet run on a device |
+| Typed topic → Wikipedia → narrated slides with Commons pictures | Verified | Verified on emulator |
+| AI activity log, offline banner, rate limit | Verified | Not yet run on a device |
 | Teacher: 3 pages → plan + script, edit, rehearse, export | Verified | Not yet run on a device |
 | Offline bookshelf | Built, offline not yet tested | Not yet run on a device |
 
@@ -121,6 +122,21 @@ Never commit `.env`, `google-services.json` or App Check debug tokens (they are 
 App Check on Web uses reCAPTCHA Enterprise (or v3): put the site key in `APPCHECK_RECAPTCHA_SITE_KEY`.
 For local development, register a debug token in the Firebase console and put it in
 `APPCHECK_DEBUG_TOKEN`; it is only used in development builds.
+
+### Abuse limits
+
+AI requests cost money, so they are limited in three layers:
+
+1. **App Check, enforced** for Firebase AI Logic, with **single-use tokens** (`useLimitedUseAppCheckTokens`) so a
+   captured token cannot be replayed. In the Firebase console → App Check → APIs → Firebase AI Logic, keep
+   *Enforced* and, after checking the "Unverified: Reused token" metric, set *Replay protection* to *Enforced*.
+2. **Server-side per-user quota.** Google Cloud console → APIs & Services → Firebase AI Logic API
+   (`firebasevertexai.googleapis.com`) → Manage → *Quotas & System Limits* → "Generate content requests" (per
+   user, per region) → Edit quota. The default is 100 requests per minute per user; PageTeacher needs about 10.
+   Also set a budget alert on the billing account.
+3. **In-app limit** ([`src/ai/rateLimit.ts`](src/ai/rateLimit.ts)): 12 AI requests per minute and 150 per day per
+   device, with a clear message. It runs on the client, so it guards honest users against bursts; layers 1–2 are
+   what stop deliberate abuse. Private (on-device only) requests are not counted.
 
 ### Security notes
 

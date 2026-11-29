@@ -157,11 +157,11 @@ def main():
         page.wait_for_timeout(2500)
         scroll(-700)
 
-        # 04 versions: bilingual
+        # 04 versions: simpler
         mark("seg", "04_versions")
         btn("Pause").click()
-        btn("中英 Bilingual").click()
-        wait_for(lambda: re.search(r"中英 Bilingual\n(Cloud|On device)", body()))
+        btn("Simpler").click()
+        wait_for(lambda: re.search(r"Exam review\n(Cloud|On device)", body()))
         btn("Play").click()
         page.wait_for_timeout(6500)
 
@@ -242,20 +242,14 @@ def main():
         page.locator("text=Wikipedia articles used").scroll_into_view_if_needed()
         page.wait_for_timeout(2500)
 
-        # 09 Chinese topic -> routed to the cloud with the reason, shown in AI activity
-        mark("seg", "09_routing")
-        goto_in_app("/explain")
-        page.wait_for_timeout(1200)
-        page.locator("[role=button]:visible", has_text="短链接").first.click()
-        page.wait_for_timeout(600)
-        btn("Search and explain").click()
-        page.wait_for_timeout(1800)
-        wait_for(lambda: "/explain/" in page.url and btn("Play").count() > 0)
-        page.wait_for_timeout(2200)
+        # 09 AI activity: every request, requested mode vs where it ran
+        mark("seg", "09_activity")
         goto_in_app("/activity")
         page.wait_for_timeout(4500)
-        scroll(250)
-        page.wait_for_timeout(2500)
+        scroll(300)
+        page.wait_for_timeout(3500)
+        scroll(300)
+        page.wait_for_timeout(3000)
 
         # 10 teacher mode
         mark("seg", "10_teacher")

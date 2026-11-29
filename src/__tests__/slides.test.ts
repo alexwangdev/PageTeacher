@@ -2,24 +2,13 @@ import { readGrounding } from '../ai/grounding';
 import { isDeck, isLecture, isSlide } from '../ai/prompts';
 import { validateRequest } from '../ai/validate';
 import { legacySegmentsToSlides, normalizeLesson } from '../data/shared';
-import { detectLang } from '../lib/lang';
 import { splitSentences } from '../lib/text';
 
 const slide = { title: 'T', bullets: ['a', 'b'], lines: [{ say: 'Hello.', focus: 0 }] };
 
-describe('detectLang', () => {
-  it('follows the input language', () => {
-    expect(detectLang('How does HTTPS work?')).toBe('en-US');
-    expect(detectLang('系统设计：如何做一个短链接服务')).toBe('zh-CN');
-    expect(detectLang('解释一下 Kubernetes 的 Pod 调度')).toBe('zh-CN');
-    expect(detectLang('')).toBe('en-US');
-  });
-});
-
 describe('splitSentences', () => {
-  it('splits English and Chinese punctuation', () => {
+  it('splits on sentence punctuation', () => {
     expect(splitSentences('One. Two! Three?')).toEqual(['One.', 'Two!', 'Three?']);
-    expect(splitSentences('第一句。第二句！第三句？')).toEqual(['第一句。', '第二句！', '第三句？']);
     expect(splitSentences('No end mark')).toEqual(['No end mark']);
   });
 });
@@ -50,7 +39,7 @@ describe('legacy lectures', () => {
   });
 
   it('normalizeLesson reads slides, or converts segments, and defaults the language', () => {
-    expect(normalizeLesson('l', { slides: [slide], lang: 'zh-CN' }).slides).toEqual([slide]);
+    expect(normalizeLesson('l', { slides: [slide], lang: 'en-US' }).slides).toEqual([slide]);
     const old = normalizeLesson('l', { segments: [{ title: 'A', say: 'Hi.' }] });
     expect(old.slides[0].lines[0].say).toBe('Hi.');
     expect(old.lang).toBe('en-US');

@@ -50,7 +50,7 @@ export default function OnDeviceScreen() {
     const t0 = Date.now();
     try {
       const r = await generateJson(
-        { mode: 'ONLY_ON_DEVICE', task: 'On-device test', lang: 'en', prompt: summaryPrompt(SAMPLE), schema: summarySchema },
+        { mode: 'ONLY_ON_DEVICE', task: 'On-device test', prompt: summaryPrompt(SAMPLE), schema: summarySchema },
         isSummary,
       );
       setTest({ text: r.data.summary, source: r.source, ms: Date.now() - t0 });
@@ -98,7 +98,6 @@ export default function OnDeviceScreen() {
           • On device (when available): key points, quizzes, questions about a page or slide, the topic search plan.
           {'\n'}• Always on device: Private questions. If the model is missing they fail clearly; nothing is sent.
           {'\n'}• Cloud: reading page photos, writing slide lectures, chapter lesson plans and topic explainers.
-          {'\n'}• Chinese content runs in the cloud: the on-device model supports English, Japanese, Spanish, German and French.
         </Text>
       </Card>
 

@@ -14,7 +14,7 @@ import { SAVE_LABEL, saveMarkdown } from '../../../src/features/export';
 import { copyText } from '../../../src/features/export/clipboard';
 import { DEFAULT_VOICE_LABEL } from '../../../src/features/voice/speech';
 import { useNarration } from '../../../src/features/voice/useNarration';
-import { detectLang } from '../../../src/lib/lang';
+import { APP_LANG } from '../../../src/lib/lang';
 import { splitSentences } from '../../../src/lib/text';
 import { userMessage } from '../../../src/lib/errors';
 
@@ -117,8 +117,7 @@ export default function TeacherEditScreen() {
     () => (draft ?? []).map((seg) => ({ title: seg.title, bullets: [], lines: splitSentences(seg.say).map((say) => ({ say, focus: -1 })) })),
     [draft],
   );
-  const lang = useMemo(() => detectLang((draft ?? []).map((seg) => seg.say).join(' ')), [draft]);
-  const narration = useNarration(slides, lang);
+  const narration = useNarration(slides, APP_LANG);
   const rehearsal = narration.status;
   const current = narration.pos.slide;
   const rehearseFrom = (i: number) => narration.play(i);

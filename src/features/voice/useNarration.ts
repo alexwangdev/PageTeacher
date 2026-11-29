@@ -73,8 +73,7 @@ export function useNarration(slides: Slide[], lang: Lang, onEnd?: (info: { only:
           // Read the line now, so the latest edit is spoken.
           const ln = slidesRef.current[s]?.lines[l];
           const text = ln?.say ?? '';
-          // Bilingual versions mark each line's language so it is read with the matching voice.
-          if (text.trim() && !(await speakLine(text, ln?.lang ?? lang, rateRef.current))) return 'stopped';
+          if (text.trim() && !(await speakLine(text, lang, rateRef.current))) return 'stopped';
         }
         line = 0;
         if (only.current) break;

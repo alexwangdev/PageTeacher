@@ -1,10 +1,9 @@
 // Free, key-less sources for topic explainers:
-// - Wikipedia (en / zh) search + plain-text extracts, given to Gemini as reference material.
+// - English Wikipedia search + plain-text extracts, given to Gemini as reference material.
 //   Content is CC BY-SA; the UI links every article used.
 // - Wikimedia Commons image search for slide pictures, with author + license credit.
 // Both APIs allow anonymous cross-origin requests (`origin=*`).
 import type { Slide, SlideImage } from '../ai/prompts';
-import type { Lang } from '../lib/lang';
 import { WIKIMEDIA_HEADERS } from '../lib/wikimedia';
 
 const ARTICLE_CHARS = 6000;
@@ -29,13 +28,13 @@ const qs = (p: Record<string, string | number>) =>
     .map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`)
     .join('&');
 
-const wikiHost = (lang: Lang) => (lang === 'zh-CN' ? 'zh.wikipedia.org' : 'en.wikipedia.org');
+const WIKI_HOST = 'en.wikipedia.org';
 
 /** Titles of the best-matching articles for each query, de-duplicated, in rank order. */
-export async function searchWikipedia(queries: string[], lang: Lang, perQuery = 2): Promise<string[]> {
+export async function searchWikipedia(queries: string[], perQuery = 2): Promise<string[]> {
   const results = await Promise.all(
     queries.map((q) =>
-      getJson(`https://${wikiHost(lang)}/w/api.php?${qs({ action: 'query', list: 'search', srsearch: q, srlimit: perQuery })}`)
+      getJson(`https://${WIKI_HOST}/w/api.php?${qs({ action: 'query', list: 'search', srsearch: q, srlimit: perQuery })}`)
         .then((j) => ((j.query as { search?: { title: string }[] })?.search ?? []).map((s) => s.title))
         .catch(() => [] as string[]),
     ),
@@ -43,25 +42,24 @@ export async function searchWikipedia(queries: string[], lang: Lang, perQuery = 
   return [...new Set(results.flat())];
 }
 
-/** Plain-text article bodies (simplified Chinese for zh), trimmed to keep the prompt small. */
-export async function fetchArticles(titles: string[], lang: Lang): Promise<WikiArticle[]> {
+/** Plain-text article bodies, trimmed to keep the prompt small. */
+export async function fetchArticles(titles: string[]): Promise<WikiArticle[]> {
   const out = await Promise.all(
     titles.map(async (title) => {
       try {
         const j = await getJson(
-          `https://${wikiHost(lang)}/w/api.php?${qs({
+          `https://${WIKI_HOST}/w/api.php?${qs({
             action: 'query',
             prop: 'extracts|info',
             explaintext: 1,
             inprop: 'url',
             redirects: 1,
             titles: title,
-            ...(lang === 'zh-CN' ? { variant: 'zh-cn' } : {}),
           })}`,
         );
         const page = (j.query as { pages?: { title: string; extract?: string; fullurl?: string; missing?: boolean }[] })?.pages?.[0];
         if (!page || page.missing || !page.extract?.trim()) return null;
-        return { title: page.title, url: page.fullurl ?? `https://${wikiHost(lang)}/wiki/${encodeURIComponent(page.title)}`, text: page.extract.slice(0, ARTICLE_CHARS) };
+        return { title: page.title, url: page.fullurl ?? `https://${WIKI_HOST}/wiki/${encodeURIComponent(page.title)}`, text: page.extract.slice(0, ARTICLE_CHARS) };
       } catch {
         return null;
       }

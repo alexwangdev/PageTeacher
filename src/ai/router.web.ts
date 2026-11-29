@@ -17,16 +17,16 @@ import {
 
 import { getWebApp, initFirebase } from '../firebase/index.web';
 import { getExtra } from '../lib/config';
-import { onDeviceSupportsLang } from '../lib/constants';
 import { isOnline } from '../lib/online';
 import { withActivity } from './activity';
 import { OfflineNeedsCloud, OnDeviceUnavailable } from './errors';
 import { readGrounding } from './grounding';
+import { takeRateLimitSlot } from './rateLimit';
 import type { AiRequest, AiResult, InferenceMode, InferenceSource, OnDeviceCheck, OnDeviceInitResult } from './types';
 import { isOnDeviceMode, validateRequest } from './validate';
 
 // Metro resolves `./router` to this file on web, so it must re-export everything router.ts does.
-export { AiParseError, AiRequestInvalid, OfflineNeedsCloud, OnDeviceInputTooLong, OnDeviceUnavailable } from './errors';
+export { AiParseError, AiRequestInvalid, OfflineNeedsCloud, OnDeviceInputTooLong, OnDeviceUnavailable, RateLimited } from './errors';
 
 const MODE_MAP: Record<InferenceMode, HybridParams['mode']> = {
   PREFER_ON_DEVICE: SdkMode.PREFER_ON_DEVICE,
@@ -47,7 +47,8 @@ function modelFor(mode: InferenceMode, schema?: object, googleSearch = false): G
   const key = `${mode}|${googleSearch}|${schema ? JSON.stringify(schema) : ''}`;
   let m = models.get(key);
   if (!m) {
-    const ai = getAI(getWebApp(), { backend: new GoogleAIBackend() });
+    // Single-use App Check tokens: a captured token cannot be replayed (enable Replay protection in the console).
+    const ai = getAI(getWebApp(), { backend: new GoogleAIBackend(), useLimitedUseAppCheckTokens: true });
     m = getGenerativeModel(ai, {
       mode: MODE_MAP[mode],
       inCloudParams: {
@@ -89,18 +90,14 @@ function whenVisible(): Promise<void> {
 }
 
 export function generate(req: AiRequest): Promise<AiResult> {
-  return withActivity(req, () => run(req));
+  return withActivity(req, async () => {
+    takeRateLimitSlot(req.mode);
+    return run(req);
+  });
 }
 
 async function run(req: AiRequest): Promise<AiResult> {
   validateRequest(req);
-  // Language-aware routing: the on-device model does not support every language (e.g. Chinese).
-  if (isOnDeviceMode(req.mode) && !onDeviceSupportsLang(req.lang)) {
-    const why = `${req.lang} is not supported by the on-device model`;
-    if (req.mode === 'ONLY_ON_DEVICE') throw new OnDeviceUnavailable(`${why}, and this request must stay on this device.`);
-    const r = await run({ ...req, mode: 'ONLY_IN_CLOUD', lang: undefined });
-    return { ...r, mode: req.mode, routeNote: `${why}; sent to the cloud` };
-  }
   // ONLY_ON_DEVICE must never reach the cloud. The SDK only creates its on-device adapter when the
   // browser exposes the Prompt API (`LanguageModel`); without it, firebase/ai sends *every* request,
   // ONLY_ON_DEVICE included, to the cloud. So refuse here, before any request is made.

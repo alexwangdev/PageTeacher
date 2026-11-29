@@ -35,7 +35,7 @@ export default function ExplainerScreen() {
     setQuizBusy(true);
     setQuizError(null);
     try {
-      // Short output: PREFER_ON_DEVICE (Chinese goes to the cloud; the badge shows where it ran).
+      // Short output: PREFER_ON_DEVICE; the badge shows where it ran.
       const r = await generateQuiz(t.slides.map(slideToText).join('\n\n'));
       updateTopic(t.id, { quiz: r.data, quizSource: r.source });
     } catch (e) {
@@ -59,7 +59,6 @@ export default function ExplainerScreen() {
         <VersionBar
           cacheKey={ex.id}
           slides={ex.slides}
-          lang={ex.lang}
           current={version}
           onChange={(v) => {
             narration.stop();
@@ -68,7 +67,7 @@ export default function ExplainerScreen() {
         />
         <NarrationControls narration={narration} slides={slides} />
         <Text style={styles.muted}>
-          {DEFAULT_VOICE_LABEL} · {ex.lang === 'zh-CN' ? 'Chinese' : 'English'}
+          {DEFAULT_VOICE_LABEL}
         </Text>
         <SlideOutline slides={slides} current={pos.slide} playing={status === 'playing'} onPick={(i) => play(i)} />
       </Card>

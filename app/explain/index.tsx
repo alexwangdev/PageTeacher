@@ -12,7 +12,7 @@ import { userMessage } from '../../src/lib/errors';
 const EXAMPLES = [
   'How does HTTPS keep a connection private?',
   'Explain photosynthesis for a 12-year-old',
-  '系统设计：如何做一个短链接服务',
+  'How does a URL shortener work?',
 ];
 
 export default function ExplainScreen() {
@@ -57,7 +57,7 @@ export default function ExplainScreen() {
         <TextInput
           value={topic}
           onChangeText={setTopic}
-          placeholder="A topic or a question, in English or Chinese"
+          placeholder="A topic or a question"
           placeholderTextColor={colors.muted}
           multiline
           maxLength={MAX_TOPIC_CHARS}
@@ -77,7 +77,7 @@ export default function ExplainScreen() {
         {error && <ErrorText>{error}</ErrorText>}
         <Notice>
           Your text is sent to Gemini in the cloud and used to search Wikipedia and Wikimedia Commons. The slides are
-          narrated with your device&apos;s system voice, in the language you type.
+          narrated with your device&apos;s system voice.
         </Notice>
       </Card>
 

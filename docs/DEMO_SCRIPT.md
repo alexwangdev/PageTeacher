@@ -10,9 +10,9 @@ Keep the AI activity screen in a second tab. Captions in English.
 | 0:45–1:05 | Turn Wi-Fi off. Banner appears. Ask a **Private** question → answer **On device**. Try a cloud step → clear message | "Offline, the private question still gets an answer, and it never leaves the device. Cloud steps say they need a connection instead of hanging." |
 | 1:05–1:40 | Wi-Fi on. Start the lesson: narrated slides, bullet highlight, page sentence highlight. Answer a quiz question wrong → only that slide replays | "Narrated slides explain the page with the device's own voice. A wrong answer re-teaches only the slide it came from." |
 | 1:40–2:15 | Explain a topic: type "How does HTTPS keep a connection private?" → progress steps → illustrated slides playing → Sources card | "Now any topic. The search plan runs on device, the app pulls Wikipedia articles, and the cloud writes an illustrated talk with credited pictures." |
-| 2:15–2:35 | Type a Chinese topic, then open AI activity: "zh-CN is not supported by the on-device model; sent to the cloud" | "Gemini Nano doesn't speak Chinese yet, so the router sends that work to the cloud and says why. Every call is logged: what we asked for, where it ran, how long it took." |
+| 2:15–2:35 | AI activity screen: each request with the mode asked for, where it ran, latency | "Every call is logged: what we asked for, where it ran, how long it took." |
 | 2:35–2:55 | Teacher mode: 3 pages → lesson plan + script (Cloud) → edit one sentence → Rehearse plays the edited line → Export Markdown | "Teachers get a full lesson plan and script from a chapter, edit it, rehearse it and export it." |
 | 2:55–3:00 | Architecture slide: on device vs cloud, Firestore, App Check | "One Firebase AI Logic SDK: on device when it can, cloud when it must." |
 
 Before recording: clear AI activity, pre-print the page, check `chrome://on-device-internals`, and make
-sure the Chinese and English system voices are installed.
+sure an English system voice is installed.

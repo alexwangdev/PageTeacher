@@ -54,8 +54,4 @@ describe('mapQuizToSlides', () => {
     ).toEqual([1, 0, 2]);
   });
 
-  it('works for Chinese text', () => {
-    const slides = [seg('蒸发', '太阳加热水面，液态水变成水蒸气上升。'), seg('凝结', '水蒸气在高空遇冷凝结成小水滴，形成云。')];
-    expect(mapQuizToSlides([q('云是怎么形成的？', '水蒸气遇冷凝结'), q('水为什么会变成水蒸气？', '太阳加热')], slides)).toEqual([1, 0]);
-  });
 });

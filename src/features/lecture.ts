@@ -3,15 +3,15 @@
 import { isLecture, lecturePrompt, lectureSchema, type QuizQuestion, type Slide } from '../ai/prompts';
 import { generateJson } from '../ai/structured';
 import { getConfigValue } from '../firebase';
-import { detectLang, languageName, type Lang } from '../lib/lang';
+import { APP_LANG, APP_LANGUAGE, type Lang } from '../lib/lang';
 import type { Sourced } from './pageAi';
 
 export async function generateLecture(pageText: string): Promise<Sourced<Slide[]> & { lang: Lang }> {
   const style = String(getConfigValue('lecture_style') || 'friendly');
-  const lang = detectLang(pageText);
+  const lang = APP_LANG;
   // Hybrid table (§2): long script output => PREFER_IN_CLOUD.
   const r = await generateJson(
-    { mode: 'PREFER_IN_CLOUD', task: 'Lecture slides', lang, prompt: lecturePrompt(pageText, style, languageName(lang)), schema: lectureSchema },
+    { mode: 'PREFER_IN_CLOUD', task: 'Lecture slides', prompt: lecturePrompt(pageText, style, APP_LANGUAGE), schema: lectureSchema },
     isLecture,
   );
   const lower = pageText.toLowerCase();
@@ -23,14 +23,8 @@ export async function generateLecture(pageText: string): Promise<Sourced<Slide[]
   return { data: slides, source: r.source, lang };
 }
 
-// Latin words of 3+ letters, plus Chinese character pairs, so overlap also works for Chinese.
-const words = (s: string) => {
-  const lower = s.toLowerCase();
-  const latin = (lower.match(/[a-z0-9]{3,}/g) ?? []).filter((w) => !STOP.has(w));
-  const han = lower.match(/[\u3400-\u9fff]+/g) ?? [];
-  const pairs = han.flatMap((run) => Array.from({ length: Math.max(0, run.length - 1) }, (_, i) => run.slice(i, i + 2)));
-  return new Set([...latin, ...pairs]);
-};
+// Words of 3+ letters, minus stop words.
+const words = (s: string) => new Set((s.toLowerCase().match(/[a-z0-9]{3,}/g) ?? []).filter((w) => !STOP.has(w)));
 const STOP = new Set(['the', 'and', 'that', 'this', 'with', 'from', 'what', 'which', 'when', 'into', 'are', 'for', 'was', 'its', 'not', 'does']);
 
 const slideText = (s: Slide) =>

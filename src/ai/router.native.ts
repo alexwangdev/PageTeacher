@@ -11,11 +11,12 @@ import { getExtra } from '../lib/config';
 import { withActivity } from './activity';
 import { OnDeviceUnavailable } from './errors';
 import { readGrounding } from './grounding';
+import { takeRateLimitSlot } from './rateLimit';
 import type { AiRequest, AiResult, OnDeviceCheck, OnDeviceInitResult } from './types';
 import { validateRequest } from './validate';
 
 // Metro resolves `./router` to this file on native, so it must re-export everything router.ts does.
-export { AiParseError, AiRequestInvalid, OfflineNeedsCloud, OnDeviceInputTooLong, OnDeviceUnavailable } from './errors';
+export { AiParseError, AiRequestInvalid, OfflineNeedsCloud, OnDeviceInputTooLong, OnDeviceUnavailable, RateLimited } from './errors';
 
 const models = new Map<string, GenerativeModel>();
 
@@ -25,6 +26,8 @@ function modelFor(schema?: object, googleSearch = false): GenerativeModel {
   if (!m) {
     const ai = getAI(getApp(), {
       backend: new GoogleAIBackend(),
+      // Single-use App Check tokens: a captured token cannot be replayed.
+      useLimitedUseAppCheckTokens: true,
       appCheck: getNativeAppCheck(),
       auth: getAuth(),
     });
@@ -41,7 +44,10 @@ function modelFor(schema?: object, googleSearch = false): GenerativeModel {
 }
 
 export function generate(req: AiRequest): Promise<AiResult> {
-  return withActivity(req, () => run(req));
+  return withActivity(req, async () => {
+    takeRateLimitSlot(req.mode);
+    return run(req);
+  });
 }
 
 async function run(req: AiRequest): Promise<AiResult> {

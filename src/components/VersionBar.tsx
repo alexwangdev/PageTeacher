@@ -1,10 +1,9 @@
-// Original / Simpler / Exam review / Bilingual switcher for a lesson's slides.
+// Original / Simpler / Exam review switcher for a lesson's slides.
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { SLIDE_VERSIONS, type Slide, type SlideVersion } from '../ai/prompts';
 import { makeSlideVersion, VERSION_LABEL, type SlideVersionResult } from '../features/versions';
-import type { Lang } from '../lib/lang';
 import { userMessage } from '../lib/errors';
 import { SourceBadge } from './SourceBadge';
 import { Busy, colors, ErrorText, styles } from './ui';
@@ -12,13 +11,11 @@ import { Busy, colors, ErrorText, styles } from './ui';
 export function VersionBar({
   cacheKey,
   slides,
-  lang,
   current,
   onChange,
 }: {
   cacheKey: string;
   slides: Slide[];
-  lang: Lang;
   current: SlideVersionResult | null;
   onChange: (v: SlideVersionResult | null) => void;
 }) {
@@ -29,7 +26,7 @@ export function VersionBar({
     setError(null);
     setBusy(v);
     try {
-      onChange(await makeSlideVersion(cacheKey, slides, v, lang));
+      onChange(await makeSlideVersion(cacheKey, slides, v));
     } catch (e) {
       setError(userMessage(e));
     } finally {

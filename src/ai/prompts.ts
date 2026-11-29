@@ -170,8 +170,6 @@ export function answerPrompt(passage: string, question: string): string {
 export interface SlideLine {
   say: string;
   focus: number;
-  /** Voice language for this line when it differs from the deck's (bilingual versions). */
-  lang?: 'en-US' | 'zh-CN';
 }
 
 export interface Slide {
@@ -227,8 +225,7 @@ const isLine = (v: unknown): v is SlideLine =>
   isObj(v) &&
   typeof v.say === 'string' &&
   v.say.trim().length > 0 &&
-  Number.isInteger(v.focus) &&
-  (v.lang === undefined || v.lang === null || v.lang === 'en-US' || v.lang === 'zh-CN');
+  Number.isInteger(v.focus);
 
 const optStr = (v: unknown) => v === undefined || v === null || typeof v === 'string';
 
@@ -366,7 +363,7 @@ export function deckPrompt(topic: string, language: string, articles: { title: s
     articles.length
       ? 'Base facts on the reference articles below where they cover the topic; use your own knowledge only to fill gaps, and do not invent figures.'
       : 'No reference articles were found; rely on well-established knowledge and do not invent figures.',
-    `Write every field in ${language}, except "imageQuery", which is always English.`,
+    `Write every field in ${language}.`,
     'Make 6 to 12 slides grouped into 3 to 5 chapters. Each slide has "chapter", "title", 1-5 "bullets",',
     'an optional "note" callout and "code" block (use "" when not needed), "imageQuery", and "lines" (the narration).',
     ...NARRATION_RULES,
@@ -378,9 +375,9 @@ export function deckPrompt(topic: string, language: string, articles: { title: s
   ].join('\n');
 }
 
-// ---------- Student lesson versions: simpler / exam / bilingual (PREFER_IN_CLOUD: long context) ----------
+// ---------- Student lesson versions: simpler / exam (PREFER_IN_CLOUD: long context) ----------
 
-export const SLIDE_VERSIONS = ['simpler', 'exam', 'bilingual'] as const;
+export const SLIDE_VERSIONS = ['simpler', 'exam'] as const;
 export type SlideVersion = (typeof SLIDE_VERSIONS)[number];
 
 // No array-length limits: they would exceed the API's schema-complexity limit; isVersionedSlides checks counts.
@@ -401,9 +398,8 @@ export const versionedSlidesSchema = {
               properties: {
                 say: { type: 'string' },
                 focus: { type: 'integer' },
-                lang: { type: 'string', enum: ['en-US', 'zh-CN'] },
               },
-              required: ['say', 'focus', 'lang'],
+              required: ['say', 'focus'],
             },
           },
         },
@@ -421,25 +417,16 @@ export const isVersionedSlides = (v: unknown): v is { slides: Pick<Slide, 'title
     (s) => isObj(s) && typeof s.title === 'string' && isStrArr(s.bullets) && Array.isArray(s.lines) && s.lines.length > 0 && s.lines.every(isLine),
   );
 
-export function slideVersionPrompt(
-  slides: Pick<Slide, 'title' | 'bullets' | 'lines'>[],
-  version: SlideVersion,
-  lang: 'en-US' | 'zh-CN',
-): string {
-  const language = lang === 'zh-CN' ? 'Simplified Chinese' : 'English';
-  const other = lang === 'zh-CN' ? 'English' : 'Simplified Chinese';
-  const otherCode = lang === 'zh-CN' ? 'en-US' : 'zh-CN';
+export function slideVersionPrompt(slides: Pick<Slide, 'title' | 'bullets' | 'lines'>[], version: SlideVersion): string {
   const goal =
     version === 'simpler'
-      ? `Rewrite it for a younger or struggling student, in ${language}: short sentences, everyday words, one concrete everyday example per slide.`
-      : version === 'exam'
-        ? `Rewrite it as an exam-review version, in ${language}: definitions, facts and steps a student must recall, and the common exam mistakes to avoid.`
-        : `Make it bilingual: keep each original line in ${language} (lang "${lang}") and follow it with its ${other} translation as a separate line (lang "${otherCode}"). Write each bullet as "original / translation".`;
+      ? 'Rewrite it for a younger or struggling student: short sentences, everyday words, one concrete everyday example per slide.'
+      : 'Rewrite it as an exam-review version: definitions, facts and steps a student must recall, and the common exam mistakes to avoid.';
   return [
     'Here is a narrated slide lesson as JSON. Each line is spoken aloud; "focus" is the 0-based bullet it explains, or -1.',
     goal,
-    `Return exactly ${slides.length} slides in the same order, each with "title", "bullets" and "lines" (every line has "say", "focus" and "lang").`,
-    'Lines are plain spoken sentences: no markdown, no emojis. Respond only with JSON.',
+    `Return exactly ${slides.length} slides in the same order, each with "title", "bullets" and "lines" (every line has "say" and "focus").`,
+    'Write in English. Lines are plain spoken sentences: no markdown, no emojis. Respond only with JSON.',
     '',
     JSON.stringify({ slides: slides.map((s) => ({ title: s.title, bullets: s.bullets, lines: s.lines.map((l) => ({ say: l.say, focus: l.focus })) })) }),
   ].join('\n');

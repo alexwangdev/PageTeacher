@@ -1,4 +1,4 @@
-/** Split into sentences, for English and Chinese punctuation. */
+/** Split text into sentences. */
 export function splitSentences(text: string): string[] {
-  return (text.match(/[^.!?。！？；;]+[.!?。！？；;]*["'”’)\]）]*\s*/g) ?? [text]).map((s) => s.trim()).filter(Boolean);
+  return (text.match(/[^.!?;]+[.!?;]*["'”’)\]]*\s*/g) ?? [text]).map((s) => s.trim()).filter(Boolean);
 }

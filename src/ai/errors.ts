@@ -36,3 +36,11 @@ export class OfflineNeedsCloud extends Error {
     this.name = 'OfflineNeedsCloud';
   }
 }
+
+/** This device has made too many AI requests; nothing was sent. */
+export class RateLimited extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'RateLimited';
+  }
+}

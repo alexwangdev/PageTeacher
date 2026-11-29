@@ -1,5 +1,4 @@
 import { clearActivity, summarize, withActivity } from '../ai/activity';
-import { onDeviceSupportsLang } from '../lib/constants';
 
 describe('withActivity', () => {
   beforeEach(() => clearActivity());
@@ -22,18 +21,9 @@ describe('withActivity', () => {
     const base = { at: 0, task: 't', mode: 'PREFER_ON_DEVICE' as const, ms: 1, offline: false };
     const seen = summarize([
       { ...base, id: 1, ok: true, source: 'ON_DEVICE' },
-      { ...base, id: 2, ok: true, source: 'IN_CLOUD', note: 'zh-CN is not supported by the on-device model; sent to the cloud' },
+      { ...base, id: 2, ok: true, source: 'IN_CLOUD', note: 'downloading; sent to the cloud' },
       { ...base, id: 3, ok: false, error: 'offline' },
     ]);
     expect(seen).toEqual({ onDevice: 1, cloud: 1, failed: 1 });
-  });
-});
-
-describe('language-aware routing', () => {
-  it('knows which languages the on-device model accepts', () => {
-    expect(onDeviceSupportsLang('en-US')).toBe(true);
-    expect(onDeviceSupportsLang('ja')).toBe(true);
-    expect(onDeviceSupportsLang('zh-CN')).toBe(false);
-    expect(onDeviceSupportsLang(undefined)).toBe(true);
   });
 });

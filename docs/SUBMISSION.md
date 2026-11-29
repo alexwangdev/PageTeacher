@@ -24,7 +24,7 @@ script. Existing AI tutors expect a PDF upload, a constant connection, and sendi
   slide that question came from.
 - **Ask privately.** Ask about the page or the current slide. Tick **Private**, and the question is answered
   only on device; if no local model exists, the app says so and sends nothing.
-- **Explain any topic.** Type a topic or question in English or Chinese. A tiny search plan runs on device,
+- **Explain any topic.** Type a topic or question. A tiny search plan runs on device,
   the app pulls the matching Wikipedia articles, and the cloud model writes a 6–12 slide narrated talk.
   Each slide gets a Wikimedia Commons picture with credit. The device's own voice reads it aloud. A quiz
   (on device) checks understanding and replays the slide behind any wrong answer.
@@ -53,8 +53,10 @@ Beyond picking modes:
   `responseConstraint`), is validated, and is retried once, so raw model text never reaches the UI.
 - **Fits the on-device budget.** Long pages are split into segments that fit the on-device context, and
   only the relevant segment is sent.
-- **Language-aware routing.** Gemini Nano in Chrome accepts en/ja/es/de/fr. Chinese content that prefers
-  on-device is routed to the cloud and the reason is recorded; a Private request in Chinese fails clearly.
+- **Private means private.** The SDK would send ONLY_ON_DEVICE requests to the cloud on browsers without the
+  Prompt API; the router refuses them before any request, so Private questions never leave the device.
+- **Abuse limits.** App Check is enforced with single-use tokens, a per-user quota is set on the Firebase AI
+  Logic API, and the app limits each device to 12 AI requests per minute and 150 per day.
 - **`initializeDeviceModel()`** runs from a tap on the On-device setup screen, which also checks Chrome
   version, Prompt API presence and model availability, and runs an `ONLY_ON_DEVICE` test prompt.
 - **AI activity screen.** A live log of every request: task, requested mode, where it actually ran,
@@ -75,7 +77,6 @@ On Android, AI is cloud-only in this version and is always badged "Cloud".
 
 - On Android, `@react-native-firebase/ai` has no hybrid mode, so every result is cloud and labelled so.
   The Android build has not been tested on a device for this submission.
-- Chinese is not supported by the on-device model; Chinese content runs in the cloud.
 - Narration uses the system voice; quality depends on the voices installed on the device.
 
 ## What's next

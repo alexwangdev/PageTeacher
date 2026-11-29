@@ -63,26 +63,25 @@ describe('addSlideImages', () => {
 });
 
 describe('Wikipedia', () => {
-  it('searches in the input language and de-duplicates titles', async () => {
-    (globalThis.fetch as jest.Mock).mockImplementation(() => respond({ query: { search: [{ title: '缩略网址服务' }, { title: '哈希表' }] } }));
-    expect(await searchWikipedia(['短网址', '哈希'], 'zh-CN')).toEqual(['缩略网址服务', '哈希表']);
-    expect((globalThis.fetch as jest.Mock).mock.calls[0][0]).toMatch(/^https:\/\/zh\.wikipedia\.org\//);
+  it('searches English Wikipedia and de-duplicates titles', async () => {
+    (globalThis.fetch as jest.Mock).mockImplementation(() => respond({ query: { search: [{ title: 'URL shortening' }, { title: 'Hash table' }] } }));
+    expect(await searchWikipedia(['url shortener', 'hash'])).toEqual(['URL shortening', 'Hash table']);
+    expect((globalThis.fetch as jest.Mock).mock.calls[0][0]).toMatch(/^https:\/\/en\.wikipedia\.org\//);
   });
 
-  it('fetches article text in simplified Chinese and drops missing pages', async () => {
+  it('fetches article text and drops missing pages', async () => {
     (globalThis.fetch as jest.Mock)
-      .mockReturnValueOnce(respond({ query: { pages: [{ title: 'A', extract: 'Text A', fullurl: 'https://zh.wikipedia.org/wiki/A' }] } }))
+      .mockReturnValueOnce(respond({ query: { pages: [{ title: 'A', extract: 'Text A', fullurl: 'https://en.wikipedia.org/wiki/A' }] } }))
       .mockReturnValueOnce(respond({ query: { pages: [{ title: 'B', missing: true }] } }));
-    expect(await fetchArticles(['A', 'B'], 'zh-CN')).toEqual([{ title: 'A', url: 'https://zh.wikipedia.org/wiki/A', text: 'Text A' }]);
-    expect((globalThis.fetch as jest.Mock).mock.calls[0][0]).toContain('variant=zh-cn');
+    expect(await fetchArticles(['A', 'B'])).toEqual([{ title: 'A', url: 'https://en.wikipedia.org/wiki/A', text: 'Text A' }]);
   });
 });
 
 describe('normalizeTopic', () => {
   it('only reads topic documents', () => {
     expect(normalizeTopic('x', { kind: 'chapter' })).toBeNull();
-    const t = normalizeTopic('x', { kind: 'topic', topic: 'HTTPS', lang: 'zh-CN', slides: [], references: [{ title: 'TLS', url: 'u' }] })!;
-    expect(t.lang).toBe('zh-CN');
+    const t = normalizeTopic('x', { kind: 'topic', topic: 'HTTPS', lang: 'en-US', slides: [], references: [{ title: 'TLS', url: 'u' }] })!;
+    expect(t.lang).toBe('en-US');
     expect(t.references).toEqual([{ title: 'TLS', url: 'u' }]);
     expect(t.source).toBe('IN_CLOUD');
   });
@@ -90,7 +89,7 @@ describe('normalizeTopic', () => {
 
 describe('shortAuthor', () => {
   it('keeps just the name from long Commons credits', () => {
-    expect(shortAuthor('Donald Trung Quoc Don (Chữ Hán: 徵國單) - Wikimedia Commons - © CC BY-SA 4.0')).toBe('Donald Trung Quoc Don');
+    expect(shortAuthor('Jane Q. Example (User:JQE) - Wikimedia Commons - © CC BY-SA 4.0')).toBe('Jane Q. Example');
     expect(shortAuthor('<a href="x">Jane Doe</a>')).toBe('Jane Doe');
     expect(shortAuthor('Korolev Alexandr')).toBe('Korolev Alexandr');
   });

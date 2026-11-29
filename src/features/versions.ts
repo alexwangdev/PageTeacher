@@ -1,10 +1,9 @@
-// One-tap personalised versions of a lesson's slides: simpler, exam review, or bilingual (zh <-> en).
+// One-tap personalised versions of a lesson's slides: simpler or exam review.
 // Same cloud rewrite path as the teacher's script rewrite (PREFER_IN_CLOUD: long context).
 // Versions are kept in memory for this session; the saved lesson is never changed.
 import { isVersionedSlides, slideVersionPrompt, versionedSlidesSchema, type Slide, type SlideVersion } from '../ai/prompts';
 import type { InferenceSource } from '../ai/router';
 import { generateJson } from '../ai/structured';
-import type { Lang } from '../lib/lang';
 
 export interface SlideVersionResult {
   version: SlideVersion;
@@ -15,12 +14,11 @@ export interface SlideVersionResult {
 export const VERSION_LABEL: Record<SlideVersion, string> = {
   simpler: 'Simpler',
   exam: 'Exam review',
-  bilingual: '中英 Bilingual',
 };
 
 const cache = new Map<string, SlideVersionResult>();
 
-export async function makeSlideVersion(key: string, slides: Slide[], version: SlideVersion, lang: Lang): Promise<SlideVersionResult> {
+export async function makeSlideVersion(key: string, slides: Slide[], version: SlideVersion): Promise<SlideVersionResult> {
   const hit = cache.get(`${key}:${version}`);
   if (hit) return hit;
   // Same slide count, so quiz -> slide mapping and re-teach keep working on the new version.
@@ -30,8 +28,7 @@ export async function makeSlideVersion(key: string, slides: Slide[], version: Sl
     {
       mode: 'PREFER_IN_CLOUD',
       task: `Lesson version (${version})`,
-      lang,
-      prompt: slideVersionPrompt(slides, version, lang),
+      prompt: slideVersionPrompt(slides, version),
       schema: versionedSlidesSchema,
     },
     sameCount,
@@ -43,7 +40,7 @@ export async function makeSlideVersion(key: string, slides: Slide[], version: Sl
       ...slides[i],
       title: s.title,
       bullets: s.bullets,
-      lines: s.lines.map((l) => ({ say: l.say, focus: l.focus, lang: version === 'bilingual' ? l.lang : undefined })),
+      lines: s.lines.map((l) => ({ say: l.say, focus: l.focus })),
     })),
     source: r.source,
   };

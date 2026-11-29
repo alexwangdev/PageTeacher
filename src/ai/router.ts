@@ -7,7 +7,7 @@
 import type { AiRequest, AiResult, OnDeviceCheck, OnDeviceInitResult } from './types';
 
 export type { AiRequest, AiResult, GroundingInfo, InferenceMode, InferenceSource, OnDeviceCheck, OnDeviceInitResult } from './types';
-export { AiParseError, AiRequestInvalid, OfflineNeedsCloud, OnDeviceInputTooLong, OnDeviceUnavailable } from './errors';
+export { AiParseError, AiRequestInvalid, OfflineNeedsCloud, OnDeviceInputTooLong, OnDeviceUnavailable, RateLimited } from './errors';
 
 export declare function generate(req: AiRequest): Promise<AiResult>;
 

@@ -18,7 +18,6 @@ import {
 } from '../ai/prompts';
 import type { InferenceMode, InferenceSource } from '../ai/router';
 import { generateJson } from '../ai/structured';
-import { detectLang } from '../lib/lang';
 import { pickRelevantSegment, splitIntoSegments } from '../lib/segment';
 
 export interface Sourced<T> {
@@ -42,10 +41,9 @@ export async function extractPageFromImage(imageBase64: string, mimeType: string
 /** Key points, keywords, one-line difficulty (PREFER_ON_DEVICE), one segment at a time. */
 export async function generateKeyPoints(text: string): Promise<Sourced<KeyPoints>> {
   const segments = splitIntoSegments(text);
-  const lang = detectLang(text);
   const results = [];
   for (const seg of segments) {
-    results.push(await generateJson({ mode: 'PREFER_ON_DEVICE', task: 'Key points', lang, prompt: keyPointsPrompt(seg), schema: keyPointsSchema }, isKeyPoints));
+    results.push(await generateJson({ mode: 'PREFER_ON_DEVICE', task: 'Key points', prompt: keyPointsPrompt(seg), schema: keyPointsSchema }, isKeyPoints));
   }
   const lower = text.toLowerCase();
   const keywords = [...new Set(results.flatMap((r) => r.data.keywords).map((k) => k.trim()))]
@@ -65,14 +63,13 @@ export async function generateKeyPoints(text: string): Promise<Sourced<KeyPoints
 /** 3-question quiz with explanations (PREFER_ON_DEVICE), spread across segments. */
 export async function generateQuiz(text: string, total = 3): Promise<Sourced<QuizQuestion[]>> {
   const segments = splitIntoSegments(text).slice(0, total);
-  const lang = detectLang(text);
   const perSegment = Math.ceil(total / segments.length);
   const questions: QuizQuestion[] = [];
   const sources: InferenceSource[] = [];
   for (const seg of segments) {
     if (questions.length >= total) break;
     const want = Math.min(perSegment, total - questions.length);
-    const r = await generateJson({ mode: 'PREFER_ON_DEVICE', task: 'Quiz', lang, prompt: quizPrompt(seg, want), schema: quizSchema }, isQuiz);
+    const r = await generateJson({ mode: 'PREFER_ON_DEVICE', task: 'Quiz', prompt: quizPrompt(seg, want), schema: quizSchema }, isQuiz);
     questions.push(...r.data.questions.slice(0, want));
     sources.push(r.source);
   }
@@ -87,7 +84,7 @@ export async function askAboutPage(text: string, question: string, isPrivate: bo
   const passage = pickRelevantSegment(splitIntoSegments(text), question);
   const mode: InferenceMode = isPrivate ? 'ONLY_ON_DEVICE' : 'PREFER_ON_DEVICE';
   const r = await generateJson(
-    { mode, task: isPrivate ? 'Private question' : 'Question', lang: detectLang(`${question} ${passage}`), prompt: answerPrompt(passage, question), schema: answerSchema },
+    { mode, task: isPrivate ? 'Private question' : 'Question', prompt: answerPrompt(passage, question), schema: answerSchema },
     isAnswer,
   );
   return { data: r.data.answer, source: r.source, mode };

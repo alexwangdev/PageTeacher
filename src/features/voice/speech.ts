@@ -1,5 +1,5 @@
 // Default voice: system text-to-speech via expo-speech (Web Speech API on Web, Android TTS on
-// Android). The language follows the content (en-US / zh-CN). No cloud voice model is used.
+// Android), in English. No cloud voice model is used.
 // Each line is spoken sentence by sentence, because Chrome cuts off long utterances.
 import * as Speech from 'expo-speech';
 
