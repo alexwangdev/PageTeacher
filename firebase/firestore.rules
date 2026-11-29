@@ -1,0 +1,30 @@
+rules_version = '2';
+
+// §6: every collection checks the owner. Documents carry `owner` = Firebase Auth uid
+// (anonymous users included). Nobody can read, list or change another user's data.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+    function ownsExisting() { return signedIn() && resource.data.owner == uid(); }
+    function ownsIncoming() { return signedIn() && request.resource.data.owner == uid(); }
+    // The app listens to some documents before they exist (e.g. a lesson about to be generated).
+    function ownsOrMissing() { return signedIn() && (resource == null || resource.data.owner == uid()); }
+
+    // Generic owner-only collection: create as yourself, never hand a document to someone else.
+    match /{coll}/{id} {
+      allow get: if coll in ['pages', 'books', 'lessons', 'attempts'] && ownsOrMissing();
+      // Queries must filter on owner == your uid (the app's shelf and chapter lists do).
+      allow list: if coll in ['pages', 'books', 'lessons', 'attempts'] && ownsExisting();
+      allow create: if coll in ['pages', 'books', 'lessons', 'attempts'] && ownsIncoming();
+      allow update: if coll in ['pages', 'books', 'lessons'] && ownsExisting() && ownsIncoming();
+      allow delete: if coll in ['pages', 'books', 'lessons'] && ownsExisting();
+      // attempts are an append-only log: no update or delete.
+    }
+
+    // users/{uid}: the document id is the owner.
+    match /users/{userId} {
+      allow read, write: if signedIn() && userId == uid();
+    }
+  }
+}

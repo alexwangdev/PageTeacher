@@ -1,0 +1,9 @@
+{
+  "parameters": {
+    "lecture_style": { "defaultValue": { "value": "friendly" }, "description": "Teacher voice/style used in lecture and chapter prompts.", "valueType": "STRING" },
+    "hybrid_default_mode": { "defaultValue": { "value": "PREFER_ON_DEVICE" }, "description": "Default mode for short tasks (§2).", "valueType": "STRING" },
+    "voice_clone_enabled": { "defaultValue": { "value": "false" }, "description": "P1 voice clone flow.", "valueType": "BOOLEAN" },
+    "model_upload_enabled": { "defaultValue": { "value": "false" }, "description": "P1 .glb upload flow.", "valueType": "BOOLEAN" },
+    "android_nano_bridge_enabled": { "defaultValue": { "value": "false" }, "description": "P1 Android on-device bridge; only after real-device verification.", "valueType": "BOOLEAN" }
+  }
+}

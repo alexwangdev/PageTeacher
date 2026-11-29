@@ -1,0 +1,16 @@
+rules_version = '2';
+
+// §6: every Storage path starts with the owner's uid. Only that user can read or write it.
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isOwner(userId) { return request.auth != null && request.auth.uid == userId; }
+
+    // Page photos (standard path only; the private path never uploads an image).
+    match /users/{userId}/pages/{file} {
+      allow read, delete: if isOwner(userId);
+      allow write: if isOwner(userId)
+        && request.resource.size < 10 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+  }
+}
