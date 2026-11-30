@@ -1,7 +1,7 @@
 // Client-side guard against bursts and runaway usage of the cloud model.
 // It runs in the app, so it protects honest users and the demo, not against someone calling the API
-// directly. The real protection is server-side: App Check enforcement with single-use (replay
-// protected) tokens, and the per-user quota on the Firebase AI Logic API (see README, "Abuse limits").
+// directly. The real protection is server-side: App Check enforcement and the per-user quota on the
+// Firebase AI Logic API (see README, "Abuse limits").
 import { RateLimited } from './errors';
 import type { InferenceMode } from './types';
 

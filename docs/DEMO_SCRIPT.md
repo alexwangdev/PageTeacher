@@ -5,7 +5,7 @@ Keep the AI activity screen in a second tab. Captions in English.
 
 | Time | Screen | Voice-over |
 |---|---|---|
-| 0:00–0:15 | Home: tagline, "Hybrid AI on this device: On-device ready", counters at 0 | "Students learn from printed books, often offline. PageTeacher turns any page, or any topic, into a narrated lesson, using Gemini Nano on your device when it can and the cloud when it must." |
+| 0:00–0:15 | Home: tagline and sample buttons | "Students learn from printed books, often offline. PageTeacher turns any page, or any topic, into a narrated lesson, using Gemini Nano on your device when it can and the cloud when it must." |
 | 0:15–0:45 | Capture a printed page → key points with **On device** badge → quiz **On device** | "I photograph a page. The cloud reads the photo, figures and formulas included. Key points and the quiz are written on this laptop by Gemini Nano. Look at the badge." |
 | 0:45–1:05 | Turn Wi-Fi off. Banner appears. Ask a **Private** question → answer **On device**. Try a cloud step → clear message | "Offline, the private question still gets an answer, and it never leaves the device. Cloud steps say they need a connection instead of hanging." |
 | 1:05–1:40 | Wi-Fi on. Start the lesson: narrated slides, bullet highlight, page sentence highlight. Answer a quiz question wrong → only that slide replays | "Narrated slides explain the page with the device's own voice. A wrong answer re-teaches only the slide it came from." |

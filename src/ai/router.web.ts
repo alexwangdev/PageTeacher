@@ -47,8 +47,9 @@ function modelFor(mode: InferenceMode, schema?: object, googleSearch = false): G
   const key = `${mode}|${googleSearch}|${schema ? JSON.stringify(schema) : ''}`;
   let m = models.get(key);
   if (!m) {
-    // Single-use App Check tokens: a captured token cannot be replayed (enable Replay protection in the console).
-    const ai = getAI(getWebApp(), { backend: new GoogleAIBackend(), useLimitedUseAppCheckTokens: true });
+    // Session App Check tokens on purpose: single-use tokens need a fresh reCAPTCHA check per request and one
+    // rejected check blocks AI until reload. Turn them on together with Replay protection in the console.
+    const ai = getAI(getWebApp(), { backend: new GoogleAIBackend() });
     m = getGenerativeModel(ai, {
       mode: MODE_MAP[mode],
       inCloudParams: {

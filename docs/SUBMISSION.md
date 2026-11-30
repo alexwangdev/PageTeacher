@@ -55,8 +55,7 @@ Beyond picking modes:
   only the relevant segment is sent.
 - **Private means private.** The SDK would send ONLY_ON_DEVICE requests to the cloud on browsers without the
   Prompt API; the router refuses them before any request, so Private questions never leave the device.
-- **Abuse limits.** App Check is enforced with single-use tokens, a per-user quota is set on the Firebase AI
-  Logic API, and the app limits each device to 12 AI requests per minute and 150 per day.
+- **Abuse limits.** App Check is enforced, and the app limits each device to 12 AI requests per minute and 150 per day.
 - **`initializeDeviceModel()`** runs from a tap on the On-device setup screen, which also checks Chrome
   version, Prompt API presence and model availability, and runs an `ONLY_ON_DEVICE` test prompt.
 - **AI activity screen.** A live log of every request: task, requested mode, where it actually ran,

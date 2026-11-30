@@ -127,9 +127,9 @@ For local development, register a debug token in the Firebase console and put it
 
 AI requests cost money, so they are limited in three layers:
 
-1. **App Check, enforced** for Firebase AI Logic, with **single-use tokens** (`useLimitedUseAppCheckTokens`) so a
-   captured token cannot be replayed. In the Firebase console → App Check → APIs → Firebase AI Logic, keep
-   *Enforced* and, after checking the "Unverified: Reused token" metric, set *Replay protection* to *Enforced*.
+1. **App Check, enforced** for Firebase AI Logic, so requests must come from a verified app. Replay protection
+   with single-use tokens (`useLimitedUseAppCheckTokens`) is available but off: it needs a fresh reCAPTCHA check
+   per request and only protects once *Replay protection* is enforced in the Firebase console.
 2. **Server-side per-user quota.** Google Cloud console → APIs & Services → Firebase AI Logic API
    (`firebasevertexai.googleapis.com`) → Manage → *Quotas & System Limits* → "Generate content requests" (per
    user, per region) → Edit quota. The default is 100 requests per minute per user; PageTeacher needs about 10.
@@ -155,7 +155,7 @@ npm run build:web             # production export to dist/
 ```
 
 For on-device inference, use desktop Chrome ≥ 139 with the Prompt API (Gemini Nano) available, then press
-**Check on-device AI** on the home screen (a user gesture is required to download the model).
+**Settings → On-device setup → Download on-device model** (a user gesture is required to download the model).
 
 ### Android (development build — not Expo Go)
 
@@ -213,7 +213,8 @@ npm test
 ```text
 app/                      Expo Router screens
   _layout.tsx             Providers + navigator
-  index.tsx               Home, Student/Teacher toggle, status
+  index.tsx               Home: samples, Student/Teacher toggle
+  settings.tsx            AI status, on-device setup, AI activity, Firebase status
   capture.tsx             Capture / pick one page
   page/[id].tsx           Key points, quiz, ask box
   lesson/[id].tsx         Lecture: narrated slides + highlight + re-teach

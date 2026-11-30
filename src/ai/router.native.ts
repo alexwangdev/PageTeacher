@@ -26,8 +26,6 @@ function modelFor(schema?: object, googleSearch = false): GenerativeModel {
   if (!m) {
     const ai = getAI(getApp(), {
       backend: new GoogleAIBackend(),
-      // Single-use App Check tokens: a captured token cannot be replayed.
-      useLimitedUseAppCheckTokens: true,
       appCheck: getNativeAppCheck(),
       auth: getAuth(),
     });

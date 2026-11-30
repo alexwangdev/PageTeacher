@@ -122,7 +122,7 @@ def main():
         page.goto(URL + "/", timeout=240000)
         cdp.send("Page.startScreencast", {"format": "jpeg", "quality": 88, "maxWidth": 1280, "maxHeight": 720})
         mark("cut", "start")
-        wait_for(lambda: "appCheck: ok" in body(), cut=False)
+        wait_for(lambda: btn("Try a sample page").get_attribute("aria-disabled") != "true", cut=False)
         page.wait_for_timeout(600)
         page.add_style_tag(content="[data-expo-devtools], #expo-dev-tools-button {display:none !important}")
         page.evaluate("""() => { const el = document.elementFromPoint(30, 545); let n = el; while (n && n !== document.body) { const cs = getComputedStyle(n); if (cs.position === 'fixed') { n.style.setProperty('display', 'none', 'important'); return n.tagName; } n = n.parentElement; } return null; }""")
@@ -257,7 +257,7 @@ def main():
         page.wait_for_timeout(600)
         page.locator("[role=radio]:visible", has_text="Teacher").first.click()
         page.wait_for_timeout(800)
-        btn("New chapter lesson").click()
+        page.locator("[role=button][aria-label^='New chapter lesson']:visible").last.click()
         page.wait_for_timeout(1000)
         with page.expect_file_chooser() as fc:
             btn("Choose images").click()

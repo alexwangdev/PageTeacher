@@ -26,7 +26,7 @@ h1{font-size:54px;color:#fff;font-weight:700}
   <li>Reading page photos (figures, formulas)</li><li>Narrated slide lectures, lesson versions</li><li>Chapter lesson plans and scripts</li><li>Topic slides from Wikipedia</li></ul>
   <div class='sub'>PREFER_IN_CLOUD / ONLY_IN_CLOUD &middot; also the fallback when there is no local model</div></div>
 </div>
-<div class='foot'><span>App Check (single-use tokens) &middot; Auth &middot; Firestore &middot; Remote Config &middot; Hosting</span>
+<div class='foot'><span>App Check &middot; Auth &middot; Firestore &middot; Remote Config &middot; Hosting</span>
 <span><b>pageteacher.web.app</b> &nbsp; github.com/alexwangdev/PageTeacher</span></div>
 </body></html>"""
 
