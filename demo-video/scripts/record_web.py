@@ -73,6 +73,9 @@ def main():
         rp.close()
 
         page = ctx.new_page()
+        # Expo's dev build draws a tools badge next to the app root and re-adds it; keep it hidden.
+        page.add_init_script("""setInterval(() => { if (!document.body) return; for (const n of document.body.children)
+          if (n.id !== 'root' && n.tagName !== 'SCRIPT') n.style.setProperty('display', 'none', 'important'); }, 50)""")
         cdp = ctx.new_cdp_session(page)
 
         def on_frame(ev):
@@ -124,8 +127,6 @@ def main():
         mark("cut", "start")
         wait_for(lambda: btn("Try a sample page").get_attribute("aria-disabled") != "true", cut=False)
         page.wait_for_timeout(600)
-        page.add_style_tag(content="[data-expo-devtools], #expo-dev-tools-button {display:none !important}")
-        page.evaluate("""() => { const el = document.elementFromPoint(30, 545); let n = el; while (n && n !== document.body) { const cs = getComputedStyle(n); if (cs.position === 'fixed') { n.style.setProperty('display', 'none', 'important'); return n.tagName; } n = n.parentElement; } return null; }""")
         mark("cut", "end")
 
         # 01 hook: home
@@ -152,18 +153,24 @@ def main():
         btn("Start the lesson").click()
         wait_for(lambda: btn("Play").count() and btn("Play").is_visible())
         btn("Play").click()
-        page.wait_for_timeout(5500)
-        scroll(700)
-        page.wait_for_timeout(2500)
-        scroll(-700)
+        scroll(-3000, 6)
+        page.wait_for_timeout(5000)
+        # the sentence being explained, highlighted in the page text
+        page.locator("[aria-label='Currently explained']:visible").last.evaluate("e => e.scrollIntoView({behavior: 'smooth', block: 'center'})")
+        page.wait_for_timeout(4500)
 
         # 04 versions: simpler
         mark("seg", "04_versions")
         btn("Pause").click()
+        btn("Simpler").evaluate("e => e.scrollIntoView({block: 'center'})")
+        page.wait_for_timeout(900)
         btn("Simpler").click()
+        page.wait_for_timeout(700)
         wait_for(lambda: re.search(r"Exam review\n(Cloud|On device)", body()))
+        page.wait_for_timeout(900)
         btn("Play").click()
-        page.wait_for_timeout(6500)
+        scroll(-3000, 6)
+        page.wait_for_timeout(3500)
 
         # jump to the last slide so the lecture ends and the quiz opens (cut)
         mark("cut", "start")
@@ -238,14 +245,17 @@ def main():
                 break
             btn("Next ▶").click()
             page.wait_for_timeout(500)
-        page.wait_for_timeout(2500)
+        scroll(-3000, 6)
+        page.wait_for_timeout(4000)
         page.locator("text=Wikipedia articles used").scroll_into_view_if_needed()
         page.wait_for_timeout(2500)
 
         # 09 AI activity: every request, requested mode vs where it ran
         mark("seg", "09_activity")
-        goto_in_app("/activity")
-        page.wait_for_timeout(4500)
+        goto_in_app("/settings")
+        page.wait_for_timeout(2200)
+        btn("AI activity").click()
+        page.wait_for_timeout(3000)
         scroll(300)
         page.wait_for_timeout(3500)
         scroll(300)

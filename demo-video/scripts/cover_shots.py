@@ -19,6 +19,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(channel="msedge", headless=False, args=["--mute-audio", "--window-size=1000,800"])
     ctx = b.new_context(viewport={"width": 960, "height": 640}, device_scale_factor=2)
     pg = ctx.new_page()
+    pg.add_init_script("setInterval(() => document.body && (" + HIDE_DEV + ")(), 50)")
     body = lambda: pg.inner_text("body")
 
     def btn(label):
